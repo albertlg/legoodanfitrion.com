@@ -298,6 +298,25 @@ useScenePlayer(durations, { loop = true, threshold = 0.4, restStep = last, exter
 - **`animate-in` / `fade-in` / `slide-in-from-*` (tw-animate-css) are forbidden on prerendered public content** — they start at opacity 0 and can delay LCP. They are fine in the app (modals, dashboard, toasts).
 - No new JS libraries on the landing. framer-motion stays in the screens that already load it.
 
+### 14.5 Landing scenes and shared rules (phase 2)
+
+| Scene | Component | Landing section |
+|---|---|---|
+| The allergy that arrives | `AllergyScene` | `#dos-mundos` |
+| Nobody chases anybody | `RsvpScene` | `#como-funciona` |
+| Fair shares | `ExpensesScene` (takes `language`) | `#caracteristicas` |
+| The planner thinks with you | `PlannerScene` (one card, no connector) | `#alternativas` |
+
+- **The travelling pill means “saved in the event”, not “seen live”.** Nothing in LGA updates the host's screen in real time. When the effect shows up on the other card, a **“Later”** marker (`motion_rsvp_later`) appears *before* anything changes there, so the scene never implies live sync.
+- **Copy the product's colours exactly** for anything the product draws (status badges, KPI tiles, buttons, WhatsApp green). The “never red” rule applies only to the scene's own signals (pill, line, markers); a product “No” count stays red.
+- **Reuse product i18n keys literally** for every label the product shows. `motion_*` keys are only for narration (eyebrow, caption, `aria-label`, markers) and for example content (names, dishes, amounts' descriptions).
+- **Money** goes through `formatSceneMoney(value, language)` (`scene-money.js`), the same locale map as the product: never hand-written figures.
+- **Fixed cast** (`motion_cast_*`, translated per language): Marta hosts; Laura, Pau, Ana, Leo, Inés, Julia and Álex are guests; the event is “Cena en casa”. A guest who pays is a confirmed guest.
+- **Shared pieces:** `SceneFrame` (figure, eyebrow, caption, `role="img"` canvas, pause button) and `SceneConnector` (line + travelling pill). New scenes use both; never copy their markup.
+- **Overlays stay inside the card** (`absolute`, `aria-hidden`), never `fixed` — e.g. the AI loader in `PlannerScene`.
+- **One thing changes at a time.** Swaps of panels or rotating texts fade out before the next fades in; a cross-fade leaves two layers half-visible.
+- Labels that the product lets wrap (KPI tile labels) wrap in the scene too; only names and secondary lines use `truncate`.
+
 ### 14.4 Reduced-motion policy (global)
 
 - `styles.css`: under `prefers-reduced-motion: reduce`, every animation and transition on the site (dashboard included) is cut to `0.01ms`.
