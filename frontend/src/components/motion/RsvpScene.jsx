@@ -169,7 +169,7 @@ export function RsvpScene({ t }) {
         {/* Marca de salto de tiempo: va ANTES de que cambie nada en esta tarjeta */}
         <div className="h-6 -my-1 flex items-center">
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/40 text-amber-800 dark:text-amber-200 text-[11px] font-bold transition-all duration-500 ease-lga ${later ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 text-[11px] font-bold transition-all duration-500 ease-lga ${later ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}
           >
             <Icon name="clock" className="w-3 h-3" /> {t("motion_rsvp_later")}
           </span>

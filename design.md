@@ -272,6 +272,7 @@ Full rationale: `docs/superpowers/specs/2026-12-11-motion-ui-marca-design.md`.
 | reading pause | ≥ 3 s | Rest frame before the loop restarts |
 
 Signal colours: **amber** = “someone needs something”; **emerald** = “resolved”. Never red.
+Time-jump markers («Más tarde») are neutral grey: they narrate time, they are not a signal.
 
 ### 14.2 Scene player (`components/motion/useScenePlayer.js`)
 
@@ -282,7 +283,7 @@ useScenePlayer(durations, { loop = true, threshold = 0.4, restStep = last, exter
 
 - **First render = rest frame** (`restStep`). Prerendered HTML contains the complete, visible scene; never hide public content at `opacity: 0` waiting for JS.
 - Reduced-motion preference starts as `null`; no rewind until it is known (avoids rest → 0 → rest flashes).
-- Plays only while ≥ 40 % of the scene is on screen; stops off screen.
+- Plays only while ≥ 40 % of the scene is on screen — or the scene fills ≥ 40 % of the screen, so a scene taller than the screen ÷ 0.4 (landscape phones) still plays; stops off screen.
 - `prefers-reduced-motion: reduce` (also when it changes live): rest frame, no playback, no pause button (`canPlay = false`).
 - Visible pause control: `ScenePauseButton` (`aria-pressed`, secondary button style, focus ring) — WCAG 2.2.2.
 
