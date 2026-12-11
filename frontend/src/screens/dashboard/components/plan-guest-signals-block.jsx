@@ -13,7 +13,7 @@ export function PlanGuestSignalsBlock({
   activeMods = {}
 }) {
   const confirmed = selectedEventDetailGuests.filter(
-    (g) => g.invitation?.rsvp_status === "yes"
+    (g) => String(g.invitation?.status || "").toLowerCase() === "yes"
   );
 
   const interestCounts = {};
