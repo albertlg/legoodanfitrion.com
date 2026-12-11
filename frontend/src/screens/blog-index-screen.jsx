@@ -103,7 +103,7 @@ export function BlogIndexScreen({ language, setLanguage, themeMode, setThemeMode
 
             {/* MAIN CONTENT */}
             <div className="flex-1 relative z-10 flex flex-col pt-24 md:pt-32">
-                <section className="pt-8 pb-12 sm:pt-16 sm:pb-16 px-6 max-w-4xl mx-auto text-center animate-in fade-in slide-in-from-bottom-8 duration-500">
+                <section className="pt-8 pb-12 sm:pt-16 sm:pb-16 px-6 max-w-4xl mx-auto text-center">
                     <h1 className="text-4xl md:text-6xl font-black tracking-tight text-gray-900 dark:text-white mb-6 leading-tight">
                         {t("blog_title").split(' ').map((word, i, arr) =>
                             i >= arr.length - 2 ? <span key={i} className="bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">{word} </span> : word + ' '

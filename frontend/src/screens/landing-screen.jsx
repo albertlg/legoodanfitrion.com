@@ -752,7 +752,7 @@ function LandingScreen({
         {/* --- PAGE: HOME --- */}
         {pageMode === "home" ? (
           <>
-            <section className="flex flex-col justify-center px-6 min-h-[75vh] max-w-6xl mx-auto w-full animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <section className="flex flex-col justify-center px-6 min-h-[75vh] max-w-6xl mx-auto w-full">
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center w-full">
                 <div className="flex flex-col items-center lg:items-start text-center lg:text-left gap-4 md:gap-5 min-w-0">
@@ -1174,7 +1174,7 @@ function LandingScreen({
         {/* --- PAGE: PRICING --- */}
         {pageMode === "pricing" ? (
           <>
-            <section className="pt-24 pb-16 px-6 max-w-4xl mx-auto text-center animate-in fade-in slide-in-from-bottom-8 duration-500">
+            <section className="pt-24 pb-16 px-6 max-w-4xl mx-auto text-center">
               <p className="text-[10px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 mb-4">{t("landing_nav_pricing")}</p>
               <h1 className="text-4xl md:text-6xl font-black tracking-tight text-gray-900 dark:text-white mb-6 leading-tight">{t("landing_pricing_title")}</h1>
               <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">{t("landing_pricing_subtitle")}</p>
@@ -1230,7 +1230,7 @@ function LandingScreen({
         {/* --- PAGE: CONTACT --- */}
         {pageMode === "contact" ? (
           <>
-            <section className="pt-24 pb-16 px-6 max-w-4xl mx-auto text-center animate-in fade-in slide-in-from-bottom-8 duration-500">
+            <section className="pt-24 pb-16 px-6 max-w-4xl mx-auto text-center">
               <p className="text-[10px] font-bold uppercase tracking-widest text-green-600 dark:text-green-400 mb-4">{t("landing_nav_contact")}</p>
               <h1 className="text-4xl md:text-6xl font-black tracking-tight text-gray-900 dark:text-white mb-6 leading-tight">{t("landing_contact_title")}</h1>
               <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">{t("landing_contact_subtitle")}</p>

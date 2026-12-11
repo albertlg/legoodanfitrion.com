@@ -463,7 +463,7 @@ export default function InteractiveDemo({ t, language, scenario }) {
 
             <div className="w-full max-w-5xl transition-transform duration-500 ease-out lg:[transform:perspective(1600px)_rotateY(-3deg)_rotateX(1deg)] lg:hover:[transform:perspective(1600px)_rotateY(-1deg)_rotateX(0.5deg)]">
             <MockAppShell t={t}>
-                <div key={event.id} className="flex flex-col gap-5 animate-in fade-in zoom-in-95 duration-300">
+                <div key={event.id} className="flex flex-col gap-5">
                     {/* Outer event detail wrapper — rounded-3xl overflow-hidden permite que el
                         mapa vaya a tope sin bordes laterales, mimicando una cabecera de app real. */}
                     <section className="bg-white/50 dark:bg-gray-900/50 backdrop-blur-xl border border-black/10 dark:border-white/10 rounded-3xl shadow-sm overflow-hidden flex flex-col">

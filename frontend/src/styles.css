@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Clases animate-in / fade-in / slide-in-from-* / zoom-in-* (solo en la app:
+   en contenido prerenderizado están prohibidas, ver design.md §14). */
+@import "tw-animate-css";
 
 /* Añade esta línea para sincronizar el modo oscuro */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -9,6 +12,22 @@
   --font-sans: "DM Sans", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   /* Motion (design.md §14): salida suave, sin rebote. Clase: ease-lga */
   --ease-lga: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Manchas de color del login (auth-screen) */
+  --animate-blob: blob 20s ease-in-out infinite;
+
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(24px, -36px) scale(1.06); }
+    66% { transform: translate(-18px, 16px) scale(0.95); }
+  }
+}
+
+@utility animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+@utility animation-delay-4000 {
+  animation-delay: 4s;
 }
 
 :root {
