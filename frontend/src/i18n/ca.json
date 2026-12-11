@@ -2771,5 +2771,10 @@
   "motion_rsvp_eyebrow": "Ningú no persegueix ningú",
   "motion_rsvp_caption": "Cada convidat respon des del seu propi enllaç. Quan tornes al tauler, la llista ja està al dia.",
   "motion_rsvp_aria": "En Pau confirma l'assistència des del seu enllaç. Més tard, la llista de la Marta ja mostra la seva resposta a dalt i gairebé tothom ha respost: 9 sí, 3 pendents i 2 no.",
-  "motion_rsvp_later": "Més tard"
+  "motion_rsvp_later": "Més tard",
+  "motion_expenses_eyebrow": "Comptes clars",
+  "motion_expenses_caption": "Apuntes què ha pagat cadascú i LGA calcula qui deu a qui. El missatge per al grup surt fet.",
+  "motion_expenses_aria": "La Marta apunta una compra de 84 euros pagada per la Laia. Entre quatre persones toquen a 21 euros: l'Anna, en Pau i en Jordi deuen 21 euros a la Laia, i el resum s'envia per WhatsApp.",
+  "motion_expenses_description": "Compra al súper",
+  "motion_expenses_whatsapp_label": "WhatsApp"
 }

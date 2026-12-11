@@ -2771,5 +2771,10 @@
   "motion_rsvp_eyebrow": "Nobody chases anybody",
   "motion_rsvp_caption": "Each guest replies from their own link. When you're back on your dashboard, the list is already up to date.",
   "motion_rsvp_aria": "Tom confirms he's coming from his own link. Later, Sarah's list already shows his reply at the top and almost everyone has answered: 9 yes, 3 pending and 2 no.",
-  "motion_rsvp_later": "Later"
+  "motion_rsvp_later": "Later",
+  "motion_expenses_eyebrow": "Fair shares",
+  "motion_expenses_caption": "Note down what each person paid and LGA works out who owes whom. The message for the group comes ready-made.",
+  "motion_expenses_aria": "Sarah logs an 84-euro shop paid by Emma. Split between four people it comes to 21 euros each: Lucy, Tom and Ben each owe Emma 21 euros, and the summary goes out on WhatsApp.",
+  "motion_expenses_description": "Supermarket shop",
+  "motion_expenses_whatsapp_label": "WhatsApp"
 }

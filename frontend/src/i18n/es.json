@@ -2771,5 +2771,10 @@
   "motion_rsvp_eyebrow": "Nadie persigue a nadie",
   "motion_rsvp_caption": "Cada invitado responde desde su propio enlace. Cuando vuelves al panel, la lista ya está al día.",
   "motion_rsvp_aria": "Pau confirma su asistencia desde su enlace. Más tarde, la lista de Marta ya muestra su respuesta arriba y casi todos han contestado: 9 sí, 3 pendientes y 2 no.",
-  "motion_rsvp_later": "Más tarde"
+  "motion_rsvp_later": "Más tarde",
+  "motion_expenses_eyebrow": "Cuentas claras",
+  "motion_expenses_caption": "Apuntas lo que pagó cada uno y LGA calcula quién debe a quién. El mensaje para el grupo sale hecho.",
+  "motion_expenses_aria": "Marta apunta una compra de 84 euros pagada por Laura. Entre cuatro personas tocan a 21 euros: Ana, Pau y Leo deben 21 euros a Laura, y el resumen se envía por WhatsApp.",
+  "motion_expenses_description": "Compra supermercado",
+  "motion_expenses_whatsapp_label": "WhatsApp"
 }

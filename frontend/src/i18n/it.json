@@ -2771,5 +2771,10 @@
   "motion_rsvp_eyebrow": "Nessuno insegue nessuno",
   "motion_rsvp_caption": "Ogni invitato risponde dal proprio link. Quando torni al pannello, la lista è già aggiornata.",
   "motion_rsvp_aria": "Luca conferma la sua presenza dal suo link. Più tardi, la lista di Chiara mostra già la sua risposta in cima e quasi tutti hanno risposto: 9 sì, 3 in attesa e 2 no.",
-  "motion_rsvp_later": "Più tardi"
+  "motion_rsvp_later": "Più tardi",
+  "motion_expenses_eyebrow": "Conti chiari",
+  "motion_expenses_caption": "Annoti cosa ha pagato ognuno e LGA calcola chi deve a chi. Il messaggio per il gruppo è già pronto.",
+  "motion_expenses_aria": "Chiara annota una spesa di 84 euro pagata da Giulia. In quattro sono 21 euro a testa: Sara, Luca e Marco devono 21 euro a Giulia, e il riepilogo parte su WhatsApp.",
+  "motion_expenses_description": "Spesa al supermercato",
+  "motion_expenses_whatsapp_label": "WhatsApp"
 }

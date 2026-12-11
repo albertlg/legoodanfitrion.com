@@ -11,6 +11,7 @@ import { GlobalFooter } from "../components/global-footer";
 import { PublicLink } from "../components/public-link";
 import { ModuleShowcaseCard } from "../components/landing/ModuleShowcaseCard";
 import { AllergyScene } from "../components/motion/AllergyScene";
+import { ExpensesScene } from "../components/motion/ExpensesScene";
 import { RsvpScene } from "../components/motion/RsvpScene";
 // Foto de la landing servida desde la propia web (Unsplash, licencia Unsplash).
 import heroImage800Jpg from "../assets/images/landing-hero-800.jpg";
@@ -943,6 +944,8 @@ function LandingScreen({
                   </div>
                 </article>
               </div>
+
+              <ExpensesScene t={t} language={language} />
             </section>
 
             {/* ══════════ MOMENTOS TEASER ══════════ */}

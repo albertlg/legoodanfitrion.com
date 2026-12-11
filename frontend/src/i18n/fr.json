@@ -2771,5 +2771,10 @@
   "motion_rsvp_eyebrow": "Personne ne court après personne",
   "motion_rsvp_caption": "Chaque invité répond depuis son propre lien. Quand tu reviens sur ton tableau de bord, la liste est déjà à jour.",
   "motion_rsvp_aria": "Hugo confirme sa présence depuis son lien. Plus tard, la liste de Julie affiche déjà sa réponse en haut et presque tout le monde a répondu : 9 oui, 3 en attente et 2 non.",
-  "motion_rsvp_later": "Plus tard"
+  "motion_rsvp_later": "Plus tard",
+  "motion_expenses_eyebrow": "Les bons comptes",
+  "motion_expenses_caption": "Tu notes ce que chacun a payé et LGA calcule qui doit combien à qui. Le message pour le groupe est déjà prêt.",
+  "motion_expenses_aria": "Julie note un achat de 84 euros payé par Camille. À quatre, cela fait 21 euros chacun : Léa, Hugo et Louis doivent 21 euros à Camille, et le récapitulatif part sur WhatsApp.",
+  "motion_expenses_description": "Courses au supermarché",
+  "motion_expenses_whatsapp_label": "WhatsApp"
 }
