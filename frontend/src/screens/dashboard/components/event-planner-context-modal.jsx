@@ -16,7 +16,6 @@ const FIELD_SECTION_MAP = {
   budgetKey: "event",
   durationHours: "event",
   allowPlusOne: "event",
-  autoReminders: "event",
   dressCode: "event",
   playlistMode: "event",
   foodSuggestions: "guests",
@@ -220,18 +219,6 @@ export function EventPlannerContextModal({
                   ref={registerFieldRef("allowPlusOne")}
                   value={draft.allowPlusOne ? "yes" : "no"}
                   onChange={(event) => updateDraftField("allowPlusOne", event.target.value === "yes")}
-                >
-                  <option value="yes">{t("status_yes")}</option>
-                  <option value="no">{t("status_no")}</option>
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">{t("event_setting_auto_reminders")}</span>
-                <select
-                  className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all outline-none appearance-none"
-                  ref={registerFieldRef("autoReminders")}
-                  value={draft.autoReminders ? "yes" : "no"}
-                  onChange={(event) => updateDraftField("autoReminders", event.target.value === "yes")}
                 >
                   <option value="yes">{t("status_yes")}</option>
                   <option value="no">{t("status_no")}</option>

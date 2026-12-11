@@ -75,20 +75,16 @@ export function getSuggestedEventSettingsFromInsights(eventInsights) {
 
     const dressCode = experienceTypeCodes.some((code) => ["celebration", "party", "romantic_date"].includes(code)) ? "elegant" : experienceTypeCodes.some((code) => ["bbq", "movie_night", "book_club"].includes(code)) ? "casual" : "none";
     const allowPlusOne = consideredGuestsCount >= 8 || relationshipCodes.some((code) => ["friends", "family", "romantic"].includes(String(code || "").toLowerCase()));
-    const autoReminders = consideredGuestsCount >= 6 || eventInsights?.timingRecommendation === "start_with_buffer";
     const playlistMode = musicCount >= 3 ? "spotify_collaborative" : musicCount >= 1 ? "collaborative" : "host_only";
 
-    return { allowPlusOne, autoReminders, dressCode, playlistMode };
+    return { allowPlusOne, dressCode, playlistMode };
 }
 
 export function buildHostingPlaybookActions(eventInsights, t, options = {}) {
     if (!eventInsights?.hasData) return [];
     const eventContext = options?.eventContext || {};
     const eventDetail = options?.eventDetail || {};
-    const attendance = options?.statusCounts || {};
-    const pendingCount = Number(attendance.pending || 0);
     const allowPlusOne = Boolean(eventContext.allowPlusOne ?? eventDetail.allow_plus_one);
-    const autoReminders = Boolean(eventContext.autoReminders ?? eventDetail.auto_reminders);
     const dressCodeKey = normalizeEventDressCode(eventContext.dressCode ?? eventDetail.dress_code);
     const playlistModeKey = normalizeEventPlaylistMode(eventContext.playlistMode ?? eventDetail.playlist_mode);
     const locationLabel = String(eventDetail.location_name || eventDetail.location_address || "").trim();
@@ -103,7 +99,6 @@ export function buildHostingPlaybookActions(eventInsights, t, options = {}) {
     if (Array.isArray(eventInsights.tabooTopics) && eventInsights.tabooTopics.length > 0) actions.push(interpolateText(t("smart_hosting_action_taboo"), { items: eventInsights.tabooTopics.slice(0, 3).join(", ") }));
     actions.push(eventInsights.timingRecommendation === "start_with_buffer" ? t("smart_hosting_action_timing_buffer") : t("smart_hosting_action_timing_on_time"));
 
-    if (pendingCount > 0) actions.push(`${t("event_setting_auto_reminders")}: ${autoReminders ? t("status_yes") : t("status_no")}.`);
     if (allowPlusOne) actions.push(`${t("event_setting_allow_plus_one")}: ${t("status_yes")}.`);
     actions.push(`${t("event_setting_dress_code")}: ${t(`event_dress_code_${dressCodeKey}`)}.`);
     actions.push(`${t("event_setting_playlist_mode")}: ${t(`event_playlist_mode_${playlistModeKey}`)}.`);
@@ -334,12 +329,11 @@ export function buildEventPlannerPromptBundle({ eventDetail, eventContext, event
     const totalInvitations = Math.max(0, Number(attendance.yes || 0) + Number(attendance.no || 0) + Number(attendance.maybe || 0) + Number(attendance.pending || 0));
     const normalizedContext = eventContext || {};
     const effectiveAllowPlusOne = typeof normalizedContext.allowPlusOne === "boolean" ? normalizedContext.allowPlusOne : Boolean(eventItem.allow_plus_one);
-    const effectiveAutoReminders = typeof normalizedContext.autoReminders === "boolean" ? normalizedContext.autoReminders : Boolean(eventItem.auto_reminders);
     const effectiveDressCode = normalizeEventDressCode(normalizedContext.dressCode ?? eventItem.dress_code);
     const effectivePlaylistMode = normalizeEventPlaylistMode(normalizedContext.playlistMode ?? eventItem.playlist_mode);
 
     const payload = {
-        event: { id: String(eventItem.id || ""), title: String(eventItem.title || ""), status: String(eventItem.status || ""), eventType: String(eventItem.event_type || ""), description: String(eventItem.description || ""), startAtIso: String(eventItem.start_at || ""), locationName: String(eventItem.location_name || ""), locationAddress: String(eventItem.location_address || ""), settings: { allowPlusOne: effectiveAllowPlusOne, autoReminders: effectiveAutoReminders, dressCode: effectiveDressCode, playlistMode: effectivePlaylistMode, dressCodeLabel: t(`event_dress_code_${effectiveDressCode}`), playlistModeLabel: t(`event_playlist_mode_${effectivePlaylistMode}`) } },
+        event: { id: String(eventItem.id || ""), title: String(eventItem.title || ""), status: String(eventItem.status || ""), eventType: String(eventItem.event_type || ""), description: String(eventItem.description || ""), startAtIso: String(eventItem.start_at || ""), locationName: String(eventItem.location_name || ""), locationAddress: String(eventItem.location_address || ""), settings: { allowPlusOne: effectiveAllowPlusOne, dressCode: effectiveDressCode, playlistMode: effectivePlaylistMode, dressCodeLabel: t(`event_dress_code_${effectiveDressCode}`), playlistModeLabel: t(`event_playlist_mode_${effectivePlaylistMode}`) } },
         context: { stylePreset: String(normalizedContext.preset || "social"), moment: String(normalizedContext.momentKey || "evening"), tone: String(normalizedContext.toneKey || "casual"), budget: String(normalizedContext.budgetKey || "medium"), durationHours: Number(normalizedContext.durationHours || 4) },
         attendance: { totalInvitations, confirmed: Number(attendance.yes || 0), pending: Number(attendance.pending || 0), maybe: Number(attendance.maybe || 0), declined: Number(attendance.no || 0), acceptanceRate: totalInvitations > 0 ? Math.round((Number(attendance.yes || 0) / totalInvitations) * 100) : 0 },
         preferenceSignals: { guestCountAnalyzed: Number(eventInsights?.consideredGuestsCount || 0), relationships: uniqueValues(eventInsights?.relationshipMix || []).slice(0, 6), preferredExperiences: uniqueValues(eventInsights?.experienceTypes || []).slice(0, 6), preferredMoments: uniqueValues(eventInsights?.dayMoments || []).slice(0, 4), foodSuggestions: uniqueValues(eventInsights?.foodSuggestions || []).slice(0, 10), drinkSuggestions: uniqueValues(eventInsights?.drinkSuggestions || []).slice(0, 10), musicGenres: uniqueValues(eventInsights?.musicGenres || []).slice(0, 8), decorColors: uniqueValues(eventInsights?.decorColors || []).slice(0, 8), icebreakers: uniqueValues(eventInsights?.icebreakers || []).slice(0, 10), tabooTopics: uniqueValues(eventInsights?.tabooTopics || []).slice(0, 8), avoidItems: uniqueValues(eventInsights?.avoidItems || []).slice(0, 12), medicalConditions: uniqueValues(eventInsights?.medicalConditions || []).slice(0, 8), dietaryMedicalRestrictions: uniqueValues(eventInsights?.dietaryMedicalRestrictions || []).slice(0, 8) },
@@ -365,7 +359,6 @@ export function buildEventHostPlaybook({ eventDetail, eventContext, eventInsight
     const startLabel = formatLongDate(eventItem.start_at, language, t("no_date"));
     const startTime = formatTimeLabel(eventItem.start_at, language, t("no_date"));
     const allowPlusOne = typeof context.allowPlusOne === "boolean" ? context.allowPlusOne : Boolean(eventItem.allow_plus_one);
-    const autoReminders = typeof context.autoReminders === "boolean" ? context.autoReminders : Boolean(eventItem.auto_reminders);
     const dressCodeKey = normalizeEventDressCode(context.dressCode ?? eventItem.dress_code);
     const playlistModeKey = normalizeEventPlaylistMode(context.playlistMode ?? eventItem.playlist_mode);
     const dressCodeLabel = t(`event_dress_code_${dressCodeKey}`);
@@ -382,7 +375,7 @@ export function buildEventHostPlaybook({ eventDetail, eventContext, eventInsight
     const actionableItems = rotateValues(buildHostingPlaybookActions(eventInsights, t, { eventContext: context, eventDetail: eventItem, statusCounts: attendance }), variantSeed).slice(0, 6);
 
     const timeline = [
-        { id: "phase-prep", title: t("event_planner_host_timeline_pre_title"), detail: interpolateText(t("event_planner_host_timeline_pre_detail"), { pending, date: startLabel }) + ` ${t("event_setting_auto_reminders")}: ${autoReminders ? t("status_yes") : t("status_no")}.` },
+        { id: "phase-prep", title: t("event_planner_host_timeline_pre_title"), detail: interpolateText(t("event_planner_host_timeline_pre_detail"), { pending, date: startLabel }) },
         { id: "phase-final", title: t("event_planner_host_timeline_final_title"), detail: interpolateText(t("event_planner_host_timeline_final_detail"), { menu: menuHighlights.slice(0, 2).join(", ") || t("smart_hosting_no_data") }) + (allowPlusOne ? ` ${interpolateText(t("event_planner_host_risk_capacity_detail"), { expected: expectedGuestsWithPlusOne })}` : "") },
         { id: "phase-live", title: t("event_planner_host_timeline_live_title"), detail: interpolateText(t("event_planner_host_timeline_live_detail"), { time: startTime, style: t(`event_planner_style_${context.preset || "social"}`) }) + ` ${t("event_setting_dress_code")}: ${dressCodeLabel}.` },
         { id: "phase-followup", title: t("event_planner_host_timeline_followup_title"), detail: t("event_planner_host_timeline_followup_detail") }
@@ -413,7 +406,7 @@ export function buildEventHostPlaybook({ eventDetail, eventContext, eventInsight
     const risks = [];
 
     if (riskHealthItems.length > 0) risks.push({ id: "risk-health", level: "status-no", label: t("event_planner_host_risk_health_title"), detail: interpolateText(t("event_planner_host_risk_health_detail"), { items: riskHealthItems.slice(0, 5).join(", ") }) });
-    if (pendingRate >= 0.35 || (pending > 0 && !autoReminders)) risks.push({ id: "risk-rsvp", level: pending > 0 && !autoReminders ? "status-no" : "status-pending", label: t("event_planner_host_risk_rsvp_title"), detail: interpolateText(t("event_planner_host_risk_rsvp_detail"), { pending, total }) + (pending > 0 && !autoReminders ? ` ${t("event_setting_auto_reminders")}: ${t("status_no")}.` : "") });
+    if (pending > 0) risks.push({ id: "risk-rsvp", level: "status-no", label: t("event_planner_host_risk_rsvp_title"), detail: interpolateText(t("event_planner_host_risk_rsvp_detail"), { pending, total }) });
     if (allowPlusOne && plusOneEstimated >= 2) risks.push({ id: "risk-capacity", level: "status-maybe", label: t("event_planner_host_risk_capacity_title"), detail: interpolateText(t("event_planner_host_risk_capacity_detail"), { expected: expectedGuestsWithPlusOne }) });
     if (playlistModeKey === "host_only" && musicHighlights.length >= 3) risks.push({ id: "risk-playlist", level: "status-pending", label: t("event_planner_host_risk_playlist_title"), detail: interpolateText(t("event_planner_host_risk_playlist_detail"), { count: musicHighlights.length }) });
     if (eventInsights?.timingRecommendation === "start_with_buffer") risks.push({ id: "risk-timing", level: "status-maybe", label: t("event_planner_host_risk_timing_title"), detail: t("event_planner_host_risk_timing_detail") });

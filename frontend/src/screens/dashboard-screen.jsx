@@ -5430,10 +5430,6 @@ function DashboardScreenContent({
       setEventAllowPlusOne(true);
       changedCount += 1;
     }
-    if (eventBuilderSuggestedSettings.autoReminders && !eventAutoReminders) {
-      setEventAutoReminders(true);
-      changedCount += 1;
-    }
     if (eventDressCode === "none" && eventBuilderSuggestedSettings.dressCode !== "none") {
       setEventDressCode(eventBuilderSuggestedSettings.dressCode);
       changedCount += 1;
@@ -5705,7 +5701,6 @@ function DashboardScreenContent({
         ...(financeRealBudget != null && { financeTotalBudget: financeRealBudget }),
         durationHours: Number(effectiveContext.durationHours || 4),
         allowPlusOne: Boolean(effectiveContext.allowPlusOne),
-        autoReminders: Boolean(effectiveContext.autoReminders),
         dressCode: normalizeEventDressCode(effectiveContext.dressCode),
         playlistMode: normalizeEventPlaylistMode(effectiveContext.playlistMode),
         hostPreferences: {
@@ -9956,8 +9951,6 @@ function DashboardScreenContent({
               editingEventId,
               eventAllowPlusOne,
               setEventAllowPlusOne,
-              eventAutoReminders,
-              setEventAutoReminders,
               eventDressCode,
               setEventDressCode,
               eventPlaylistMode,

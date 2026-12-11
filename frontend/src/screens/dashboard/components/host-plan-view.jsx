@@ -129,13 +129,6 @@ export function HostPlanView({
         }`
     },
     {
-      key: "reminders",
-      icon: "clock",
-      focusField: "autoReminders",
-      label: `${t("event_planner_context_chip_reminders")}: ${selectedEventPlannerContextEffective?.autoReminders ? t("status_yes") : t("status_no")
-        }`
-    },
-    {
       key: "dressCode",
       icon: "sparkle",
       focusField: "dressCode",

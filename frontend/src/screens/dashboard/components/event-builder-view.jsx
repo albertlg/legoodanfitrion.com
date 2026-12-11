@@ -53,8 +53,6 @@ export function EventBuilderView({
     editingEventId,
     eventAllowPlusOne,
     setEventAllowPlusOne,
-    eventAutoReminders,
-    setEventAutoReminders,
     eventDressCode,
     setEventDressCode,
     eventPlaylistMode,
@@ -530,15 +528,6 @@ export function EventBuilderView({
                                 onChange={(event) => setEventAllowPlusOne(event.target.checked)}
                             />
                         </label>
-                        <label className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-black/5 dark:border-white/5 cursor-pointer">
-                            <span className="text-sm font-medium text-gray-900 dark:text-white">{t("event_setting_auto_reminders")}</span>
-                            <input
-                                type="checkbox"
-                                className="w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 shrink-0"
-                                checked={eventAutoReminders}
-                                onChange={(event) => setEventAutoReminders(event.target.checked)}
-                            />
-                        </label>
                         <label className="flex flex-col gap-1 px-4 py-3.5 border-b border-black/5 dark:border-white/5">
                             <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">{t("event_setting_dress_code")}</span>
                             <select className="bg-transparent outline-none text-sm text-gray-900 dark:text-white w-full cursor-pointer" value={eventDressCode} onChange={(event) => setEventDressCode(event.target.value)}>
@@ -677,8 +666,6 @@ export function EventBuilderWizardView(props) {
         getMapEmbedUrl,
         eventAllowPlusOne,
         setEventAllowPlusOne,
-        eventAutoReminders,
-        setEventAutoReminders,
         eventMessage,
         eventHoneypotField,
         setEventHoneypotField,
@@ -1085,11 +1072,6 @@ export function EventBuilderWizardView(props) {
                     <label className="flex flex-row items-center gap-4 p-4 bg-white dark:bg-black/20 border border-black/10 dark:border-white/10 rounded-2xl cursor-pointer hover:border-blue-500/50 transition-colors shadow-sm">
                         <input type="checkbox" className="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600" checked={eventAllowPlusOne} onChange={(event) => setEventAllowPlusOne(event.target.checked)} />
                         <span className="text-base font-bold text-gray-900 dark:text-white flex-1">{t("event_setting_allow_plus_one")}</span>
-                    </label>
-
-                    <label className="flex flex-row items-center gap-4 p-4 bg-white dark:bg-black/20 border border-black/10 dark:border-white/10 rounded-2xl cursor-pointer hover:border-blue-500/50 transition-colors shadow-sm">
-                        <input type="checkbox" className="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600" checked={eventAutoReminders} onChange={(event) => setEventAutoReminders(event.target.checked)} />
-                        <span className="text-base font-bold text-gray-900 dark:text-white flex-1">{t("event_setting_auto_reminders")}</span>
                     </label>
                 </div>
 
