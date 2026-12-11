@@ -10,6 +10,9 @@
 // - Pausa del usuario (botón, WCAG 2.2.2) y pausa externa (p. ej. hover).
 import { useCallback, useEffect, useRef, useState } from "react";
 
+// Cortes de 5 en 5 % para recalcular la visibilidad mientras se desplaza.
+const OBSERVER_STEPS = Array.from({ length: 21 }, (_, index) => index / 20);
+
 export function useScenePlayer(
   durations,
   { loop = true, threshold = 0.4, restStep = durations.length - 1, externallyPaused = false } = {}
@@ -51,7 +54,19 @@ export function useScenePlayer(
   useEffect(() => {
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return undefined;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold });
+    // Visible = el umbral de la escena o el mismo umbral de la pantalla: una
+    // escena más alta que la pantalla / umbral (móvil apaisado) nunca llegaría
+    // al 40 % de sí misma y se quedaría parada en el primer paso.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const viewportHeight = entry.rootBounds?.height || window.innerHeight;
+        setInView(
+          entry.isIntersecting &&
+            (entry.intersectionRatio >= threshold || entry.intersectionRect.height >= viewportHeight * threshold)
+        );
+      },
+      { threshold: OBSERVER_STEPS }
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, [threshold]);
