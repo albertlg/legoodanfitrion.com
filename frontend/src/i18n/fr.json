@@ -2757,5 +2757,19 @@
   "motion_allergy_main": "Risotto aux champignons",
   "motion_allergy_course_dessert": "Dessert",
   "motion_allergy_dessert_before": "Gâteau aux biscuits",
-  "motion_allergy_dessert_after": "Gâteau aux amandes"
+  "motion_allergy_dessert_after": "Gâteau aux amandes",
+  "motion_cast_host": "Julie",
+  "motion_cast_laura": "Camille",
+  "motion_cast_pau": "Hugo",
+  "motion_cast_ana": "Léa",
+  "motion_cast_leo": "Louis",
+  "motion_cast_ines": "Inès",
+  "motion_cast_julia": "Manon",
+  "motion_cast_alex": "Nathan",
+  "motion_cast_event": "Dîner à la maison",
+  "motion_cast_event_meta": "Dîner à la maison · sam. 20",
+  "motion_rsvp_eyebrow": "Personne ne court après personne",
+  "motion_rsvp_caption": "Chaque invité répond depuis son propre lien. Quand tu reviens sur ton tableau de bord, la liste est déjà à jour.",
+  "motion_rsvp_aria": "Hugo confirme sa présence depuis son lien. Plus tard, la liste de Julie affiche déjà sa réponse en haut et presque tout le monde a répondu : 9 oui, 3 en attente et 2 non.",
+  "motion_rsvp_later": "Plus tard"
 }

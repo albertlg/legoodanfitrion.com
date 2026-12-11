@@ -2757,5 +2757,19 @@
   "motion_allergy_main": "Mushroom risotto",
   "motion_allergy_course_dessert": "Dessert",
   "motion_allergy_dessert_before": "Biscuit cake",
-  "motion_allergy_dessert_after": "Almond cake"
+  "motion_allergy_dessert_after": "Almond cake",
+  "motion_cast_host": "Sarah",
+  "motion_cast_laura": "Emma",
+  "motion_cast_pau": "Tom",
+  "motion_cast_ana": "Lucy",
+  "motion_cast_leo": "Ben",
+  "motion_cast_ines": "Grace",
+  "motion_cast_julia": "Olivia",
+  "motion_cast_alex": "Sam",
+  "motion_cast_event": "Dinner at home",
+  "motion_cast_event_meta": "Dinner at home · Sat 20",
+  "motion_rsvp_eyebrow": "Nobody chases anybody",
+  "motion_rsvp_caption": "Each guest replies from their own link. When you're back on your dashboard, the list is already up to date.",
+  "motion_rsvp_aria": "Tom confirms he's coming from his own link. Later, Sarah's list already shows his reply at the top and almost everyone has answered: 9 yes, 3 pending and 2 no.",
+  "motion_rsvp_later": "Later"
 }

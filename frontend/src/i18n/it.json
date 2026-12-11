@@ -2757,5 +2757,19 @@
   "motion_allergy_main": "Risotto ai funghi",
   "motion_allergy_course_dessert": "Dolce",
   "motion_allergy_dessert_before": "Torta di biscotti",
-  "motion_allergy_dessert_after": "Torta di mandorle"
+  "motion_allergy_dessert_after": "Torta di mandorle",
+  "motion_cast_host": "Chiara",
+  "motion_cast_laura": "Giulia",
+  "motion_cast_pau": "Luca",
+  "motion_cast_ana": "Sara",
+  "motion_cast_leo": "Marco",
+  "motion_cast_ines": "Elena",
+  "motion_cast_julia": "Francesca",
+  "motion_cast_alex": "Matteo",
+  "motion_cast_event": "Cena a casa",
+  "motion_cast_event_meta": "Cena a casa · sab 20",
+  "motion_rsvp_eyebrow": "Nessuno insegue nessuno",
+  "motion_rsvp_caption": "Ogni invitato risponde dal proprio link. Quando torni al pannello, la lista è già aggiornata.",
+  "motion_rsvp_aria": "Luca conferma la sua presenza dal suo link. Più tardi, la lista di Chiara mostra già la sua risposta in cima e quasi tutti hanno risposto: 9 sì, 3 in attesa e 2 no.",
+  "motion_rsvp_later": "Più tardi"
 }

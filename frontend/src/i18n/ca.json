@@ -2757,5 +2757,19 @@
   "motion_allergy_main": "Risotto de bolets",
   "motion_allergy_course_dessert": "Postres",
   "motion_allergy_dessert_before": "Pastís de galetes",
-  "motion_allergy_dessert_after": "Pastís d'ametlla"
+  "motion_allergy_dessert_after": "Pastís d'ametlla",
+  "motion_cast_host": "Marta",
+  "motion_cast_laura": "Laia",
+  "motion_cast_pau": "Pau",
+  "motion_cast_ana": "Anna",
+  "motion_cast_leo": "Jordi",
+  "motion_cast_ines": "Núria",
+  "motion_cast_julia": "Júlia",
+  "motion_cast_alex": "Àlex",
+  "motion_cast_event": "Sopar a casa",
+  "motion_cast_event_meta": "Sopar a casa · ds. 20",
+  "motion_rsvp_eyebrow": "Ningú no persegueix ningú",
+  "motion_rsvp_caption": "Cada convidat respon des del seu propi enllaç. Quan tornes al tauler, la llista ja està al dia.",
+  "motion_rsvp_aria": "En Pau confirma l'assistència des del seu enllaç. Més tard, la llista de la Marta ja mostra la seva resposta a dalt i gairebé tothom ha respost: 9 sí, 3 pendents i 2 no.",
+  "motion_rsvp_later": "Més tard"
 }

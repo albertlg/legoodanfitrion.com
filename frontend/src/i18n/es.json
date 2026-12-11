@@ -2757,5 +2757,19 @@
   "motion_allergy_main": "Risotto de setas",
   "motion_allergy_course_dessert": "Postre",
   "motion_allergy_dessert_before": "Tarta de galletas",
-  "motion_allergy_dessert_after": "Tarta de almendra"
+  "motion_allergy_dessert_after": "Tarta de almendra",
+  "motion_cast_host": "Marta",
+  "motion_cast_laura": "Laura",
+  "motion_cast_pau": "Pau",
+  "motion_cast_ana": "Ana",
+  "motion_cast_leo": "Leo",
+  "motion_cast_ines": "Inés",
+  "motion_cast_julia": "Julia",
+  "motion_cast_alex": "Álex",
+  "motion_cast_event": "Cena en casa",
+  "motion_cast_event_meta": "Cena en casa · sáb 20",
+  "motion_rsvp_eyebrow": "Nadie persigue a nadie",
+  "motion_rsvp_caption": "Cada invitado responde desde su propio enlace. Cuando vuelves al panel, la lista ya está al día.",
+  "motion_rsvp_aria": "Pau confirma su asistencia desde su enlace. Más tarde, la lista de Marta ya muestra su respuesta arriba y casi todos han contestado: 9 sí, 3 pendientes y 2 no.",
+  "motion_rsvp_later": "Más tarde"
 }

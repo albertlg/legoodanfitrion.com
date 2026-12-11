@@ -11,6 +11,7 @@ import { GlobalFooter } from "../components/global-footer";
 import { PublicLink } from "../components/public-link";
 import { ModuleShowcaseCard } from "../components/landing/ModuleShowcaseCard";
 import { AllergyScene } from "../components/motion/AllergyScene";
+import { RsvpScene } from "../components/motion/RsvpScene";
 // Foto de la landing servida desde la propia web (Unsplash, licencia Unsplash).
 import heroImage800Jpg from "../assets/images/landing-hero-800.jpg";
 import heroImage800Webp from "../assets/images/landing-hero-800.webp";
@@ -1026,6 +1027,8 @@ function LandingScreen({
                   </li>
                 ))}
               </ol>
+
+              <RsvpScene t={t} />
             </section>
 
             <section id="alternativas" className="py-24 px-6 w-full max-w-6xl mx-auto flex flex-col items-center">
