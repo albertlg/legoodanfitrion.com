@@ -259,7 +259,7 @@ Full rationale: `docs/superpowers/specs/2026-12-11-motion-ui-marca-design.md`.
 
 **Core idea — “what one person cares for, the other notices”.** Motion is a brand device, not decoration. Every scene shows cause and effect **between two people** (guest ↔ host). Visual signature: a small pill that **travels** from one card to the other along a line.
 
-**Truthfulness rule (mandatory).** Every step of a scene must be something LGA actually does. No invented features (no “seen” receipts, no “Bizum ✓” per guest, no automatic reminders). The scene's header comment lists each step with its real source in the code.
+**Truthfulness rule (mandatory).** Every step of a scene must be something LGA actually does. No invented features (no “seen” receipts, no “Bizum ✓” per guest, no automatic reminders). The scene's header comment lists each step with its real source in the code. Verify each step by **tracing the data**: what writes it, where it is stored, and which screen shows it to the host. An i18n key or a similarly named function is not proof — `AllergyScene` once showed a host health alert that the dashboard never displays.
 
 ### 14.1 Tokens
 

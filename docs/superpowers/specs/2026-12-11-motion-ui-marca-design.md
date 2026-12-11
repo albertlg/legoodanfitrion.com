@@ -56,10 +56,11 @@ Usar el movimiento como recurso de marca de LeGoodAnfitrión, no como decoració
 ### 5.1 Regla de veracidad
 
 Cada paso de una escena tiene que poder hacerse en el producto. El prototipo lo aplicó así:
-- El postre **no se cambia solo**. Quien organiza ve el aviso de salud, y el **planner IA** propone la alternativa (el planner respeta las restricciones del grupo: `ai-planner-route.js`).
-- No existe «visto por el anfitrión». El RSVP real dice que quien organiza *ha recibido* la respuesta, por eso la escena dice «Marta ya lo sabe».
+- El postre **no se cambia solo**: quien organiza genera el plan con IA («Generar plan completo») y el **planner IA** propone la alternativa. El planner recibe la dieta marcada en el RSVP (`guestRsvpSignals.dietaryNeeds`) y su prompt exige respetar alergias e intolerancias (`ai-planner-route.js`).
+- **Corrección (revisión final, 2026-12-11):** la versión aprobada decía que quien organiza «ve el aviso de salud». No es cierto: la dieta del RSVP (`invitations.rsvp_dietary_needs`) no aparece en el panel; las alertas de salud salen de `guest_sensitive_preferences`. La escena ahora muestra lo que sí ocurre: la respuesta llega al evento («8 de 8 han respondido») y el plan con IA la tiene en cuenta.
+- No existe «visto por el anfitrión». El RSVP real dice que quien organiza *ha recibido* la respuesta, por eso la escena dice «Respuesta enviada a Marta».
 
-Antes de dar por buena una escena, el constructor comprueba cada paso contra el código (servicio, pantalla o clave i18n) y lo anota en el comentario de cabecera del componente.
+Antes de dar por buena una escena, el constructor comprueba cada paso contra el código **recorriendo el dato**: qué lo escribe, dónde se guarda y qué pantalla se lo enseña a quien organiza. Que exista una clave i18n o una función con un nombre parecido no basta. Lo anota en el comentario de cabecera del componente.
 
 ### 5.2 Tokens de movimiento
 
@@ -103,7 +104,7 @@ Cada escena es un componente en `frontend/src/components/motion/`, con una sola 
 | # | Escena | Valores | Ubicación | Pasos (resumen) | Base real en el producto |
 |---|---|---|---|---|---|
 | 0 | **Tarjeta del hero** (ya existe) | facilidad, modernidad | Hero | Sigue siendo interactiva (ver §5.3.1) | Módulos del evento |
-| 1 | **La alergia que llega** | cuidar, comodidad del otro | `#dos-mundos`, bajo las dos tarjetas | Invitada marca «Sin gluten» → la píldora viaja → aviso en el panel → el planner IA propone otro postre → «Marta ya lo sabe» | Chips `rsvp_dietary_*`, alertas de salud, planner IA |
+| 1 | **La alergia que llega** | cuidar, comodidad del otro | `#dos-mundos`, bajo las dos tarjetas | Invitada marca «Sin gluten» → la píldora viaja → «8 de 8 han respondido» → Marta genera el plan con IA → postre sin gluten → «Respuesta enviada a Marta» | Chips `rsvp_dietary_*` → `rsvp_dietary_needs`, recuento de respuestas, planner IA (`guestRsvpSignals`) |
 | 2 | **Nadie persigue a nadie** | facilidad | `#como-funciona` | Cada invitado responde desde su enlace y los avatares pasan de «pendiente» a «confirmado»; el contador sube de 3/14 a 12/14. No se mencionan recordatorios automáticos: no hay código que los envíe | RSVP por enlace, lista de invitados |
 | 3 | **Cuentas claras** | compartir | `#caracteristicas` | Ticket de 84 € → «Tocáis a 14 € / persona» → liquidación automática con el menor número de pagos («Ana → Marta 14 €») → mensaje de WhatsApp listo para enviar. Sin «Bizum ✓» ni estado «pagado» por invitado: no existen en este modo | Modo de gastos compartidos (`split_tickets`) de `event-finance-module-card.jsx`; claves `event_expenses_*` |
 | 4 | **El planner piensa contigo** | conocimiento, modernidad | `#alternativas` | Los pasos de `AILoader` (menú, ingredientes, riesgos, ambiente) se unen en una tarjeta de plan | Planner IA (`ai_loader_step_*`) |

@@ -1,20 +1,26 @@
 // Escena «La alergia que llega» (design.md §14, landing #dos-mundos).
 //
-// Cada paso corresponde a algo que LGA hace de verdad (regla de veracidad):
-// 1. La invitada marca «Sin gluten» al confirmar → chips de dieta del RSVP
-//    (claves rsvp_dietary_*).
-// 2–4. El aviso llega a quien organiza → alerta de salud del evento
-//    (event_check_health_alerts en el checklist del anfitrión).
-// 5. El postre cambia → lo propone el planner IA, que respeta alergias e
-//    intolerancias del grupo (backend/src/routes/ai-planner-route.js).
-// 6. «Marta ya lo sabe» → el RSVP confirma que quien organiza ha recibido la
-//    respuesta (rsvp_success_subtitle). No existe un «visto».
+// Cada paso corresponde a algo que LGA hace de verdad (regla de veracidad),
+// trazado desde lo que escribe el dato hasta lo que ve quien organiza:
+// 1. La invitada marca «Sin gluten» al confirmar → chips de dieta del RSVP,
+//    guardados en invitations.rsvp_dietary_needs (submit_rsvp_by_token).
+// 2–4. Su respuesta llega al evento → el recuento de respuestas del panel
+//    pasa de 7 a 8. OJO: el panel NO muestra la dieta del RSVP como alerta de
+//    salud (esas salen de guest_sensitive_preferences); no lo insinúes.
+// 5. Marta genera el plan con IA → botón «Generar plan completo»
+//    (event_planner_context_generate). El planner solo corre si lo pide.
+// 6. El postre pasa a ser sin gluten → el planner recibe rsvp_dietary_needs
+//    en guestRsvpSignals (dashboard-screen.jsx) y su prompt exige respetar
+//    alergias e intolerancias (backend/src/routes/ai-planner-route.js).
+//    «Respuesta enviada a Marta» → el RSVP confirma que quien organiza ha
+//    recibido la respuesta (rsvp_success_subtitle). No existe un «visto».
 import { Icon } from "../icons";
 import { ScenePauseButton } from "./ScenePauseButton";
 import { useScenePlayer } from "./useScenePlayer";
 
-// 0 reposo · 1 marca chip · 2 aparece el aviso · 3 viaja · 4 llega a quien
-// organiza · 5 postre adaptado · 6 cierre (fotograma de reposo y estático)
+// 0 reposo · 1 marca chip · 2 aparece la respuesta · 3 viaja · 4 llega al
+// evento (8 de 8) · 5 Marta genera el plan con IA · 6 postre sin gluten y
+// cierre (fotograma de reposo y estático)
 const STEP_DURATIONS = [1100, 900, 250, 1000, 1300, 1300, 3600];
 
 const TARGET_CHIP_KEY = "motion_allergy_chip_gluten";
@@ -45,9 +51,10 @@ export function AllergyScene({ t }) {
   const tapping = step === 1;
   const pillVisible = step === 2 || step === 3;
   const pillArrived = step >= 3;
-  const hostNotified = step >= 4;
-  const dessertAdapted = step >= 5;
+  const replyArrived = step >= 4;
+  const generating = step === 5;
   const closed = step >= 6;
+  const dessertAdapted = closed;
 
   const chips = [
     { key: "motion_allergy_chip_vegetarian", label: t("motion_allergy_chip_vegetarian") },
@@ -116,11 +123,11 @@ export function AllergyScene({ t }) {
           <p
             className={`text-[11px] font-semibold flex items-center gap-1.5 transition-all duration-500 ease-lga ${closed ? "opacity-100 translate-y-0 text-sky-700 dark:text-sky-300" : "opacity-0 translate-y-1 text-gray-400"}`}
           >
-            <Icon name="check" className="w-3 h-3 shrink-0" /> <span className="truncate">{t("motion_allergy_host_knows")}</span>
+            <Icon name="check" className="w-3 h-3 shrink-0" /> <span className="truncate">{t("motion_allergy_reply_sent")}</span>
           </p>
         </article>
 
-        {/* --- Conector: el aviso que viaja --- */}
+        {/* --- Conector: la respuesta que viaja --- */}
         <div className="relative mx-auto h-24 w-0.5 md:h-0.5 md:w-full" aria-hidden="true">
           <div className="absolute inset-0 rounded-full bg-gray-200 dark:bg-gray-700" />
           <div
@@ -140,7 +147,7 @@ export function AllergyScene({ t }) {
               transitionTimingFunction: "var(--ease-lga)"
             }}
           >
-            <Icon name="bell" className="w-3 h-3" /> {t("motion_allergy_chip_gluten")}
+            <Icon name="check" className="w-3 h-3" /> {t("motion_allergy_chip_gluten")}
           </span>
         </div>
 
@@ -161,11 +168,14 @@ export function AllergyScene({ t }) {
           </header>
 
           <div className="relative h-9">
-            <SlotLine visible={!hostNotified} className="bg-gray-50 dark:bg-gray-900/40 text-gray-500 dark:text-gray-400">
+            <SlotLine visible={!replyArrived} className="bg-gray-50 dark:bg-gray-900/40 text-gray-500 dark:text-gray-400">
               <Icon name="users" className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{t("motion_allergy_status_idle")}</span>
             </SlotLine>
-            <SlotLine visible={hostNotified && !closed} className="bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200">
-              <Icon name="bell" className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{t("motion_allergy_status_alert")}</span>
+            <SlotLine visible={step === 4} className="bg-sky-50 dark:bg-sky-900/30 text-sky-800 dark:text-sky-200">
+              <Icon name="users" className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{t("motion_allergy_status_all_in")}</span>
+            </SlotLine>
+            <SlotLine visible={generating} className="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-200">
+              <Icon name="sparkle" className="w-3.5 h-3.5 shrink-0 motion-safe:animate-pulse" /> <span className="truncate">{t("motion_allergy_status_generating")}</span>
             </SlotLine>
             <SlotLine visible={closed} className="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
               <Icon name="sparkle" className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{t("motion_allergy_status_done")}</span>
@@ -181,7 +191,7 @@ export function AllergyScene({ t }) {
             </CourseRow>
             <CourseRow
               label={t("motion_allergy_course_dessert")}
-              className={`-mx-2 px-2 rounded-lg transition-colors duration-500 ${step === 4 || step === 5 ? "bg-amber-50/80 dark:bg-amber-900/20" : "bg-transparent"}`}
+              className={`-mx-2 px-2 rounded-lg transition-colors duration-500 ${generating ? "bg-amber-50/80 dark:bg-amber-900/20" : "bg-transparent"}`}
             >
               <span className="relative min-w-0 flex-1 h-5">
                 <span className={`absolute inset-0 truncate text-gray-800 dark:text-gray-100 transition-all duration-500 ease-lga ${dessertAdapted ? "opacity-0 -translate-y-2" : "opacity-100 translate-y-0"}`}>
