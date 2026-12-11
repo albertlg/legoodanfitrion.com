@@ -12,6 +12,7 @@ import { PublicLink } from "../components/public-link";
 import { ModuleShowcaseCard } from "../components/landing/ModuleShowcaseCard";
 import { AllergyScene } from "../components/motion/AllergyScene";
 import { ExpensesScene } from "../components/motion/ExpensesScene";
+import { PlannerScene } from "../components/motion/PlannerScene";
 import { RsvpScene } from "../components/motion/RsvpScene";
 // Foto de la landing servida desde la propia web (Unsplash, licencia Unsplash).
 import heroImage800Jpg from "../assets/images/landing-hero-800.jpg";
@@ -1084,6 +1085,8 @@ function LandingScreen({
                   );
                 })}
               </div>
+
+              <PlannerScene t={t} />
             </section>
 
             <section id="landing-demo-section" className="py-28 md:py-32 px-6 w-full max-w-5xl mx-auto flex flex-col items-center overflow-hidden">
