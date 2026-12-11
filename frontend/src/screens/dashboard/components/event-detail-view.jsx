@@ -451,7 +451,6 @@ export function EventDetailView({
   handleCloseEventIcebreakerPanel,
   handleOpenEventIcebreakerPanel,
   handleStartEditEvent,
-  selectedEventDetailPrimaryShare,
   openInvitationCreate,
   selectedEventDetailInvitations,
   selectedEventDetailStatusCounts,
@@ -1475,8 +1474,9 @@ export function EventDetailView({
       return;
     }
     const googleCalendarUrl = createGoogleCalendarUrl(selectedEventDetail, {
-      fallbackDurationHours: 3,
-      sourceUrl: selectedEventDetailPrimaryShare?.url
+      // Sin sourceUrl: no existe un enlace RSVP del evento; cada invitación
+      // tiene su token personal y no debe acabar en un calendario compartible.
+      fallbackDurationHours: 3
     });
     if (!googleCalendarUrl) {
       setShareCardMessage(t("event_calendar_unavailable"));
@@ -1492,8 +1492,9 @@ export function EventDetailView({
       return;
     }
     const didDownload = downloadEventAsIcs(selectedEventDetail, {
-      fallbackDurationHours: 3,
-      sourceUrl: selectedEventDetailPrimaryShare?.url
+      // Sin sourceUrl: no existe un enlace RSVP del evento; cada invitación
+      // tiene su token personal y no debe acabar en un calendario compartible.
+      fallbackDurationHours: 3
     });
     if (!didDownload) {
       setShareCardMessage(t("event_calendar_unavailable"));
@@ -1538,11 +1539,9 @@ export function EventDetailView({
       setShareCardMessage(t("event_share_card_error"));
       return;
     }
-    const rsvpUrl = String(selectedEventDetailPrimaryShare?.url || "").trim();
-    if (!rsvpUrl) {
-      setShareCardMessage(t("event_share_card_missing_rsvp"));
-      return;
-    }
+    // Esta imagen se comparte en grupos: no lleva ningún enlace RSVP.
+    // Los enlaces /rsvp/{token} son personales (uno por invitado) y quien
+    // abriera el de otro respondería en su nombre.
     setIsSharingInvitationImage(true);
     setShareCardMessage("");
     try {
@@ -1584,8 +1583,7 @@ export function EventDetailView({
       const shareText = interpolateText(t("event_share_card_share_text"), {
         event: selectedEventDetail?.title || t("field_event"),
         date: `${String.fromCodePoint(0x1F4C5)} ${eventDateDisplay.fullLabel}`,
-        location: `${String.fromCodePoint(0x1F4CD)} ${shareLocation}`,
-        url: rsvpUrl
+        location: `${String.fromCodePoint(0x1F4CD)} ${shareLocation}`
       });
       const canShareFiles =
         typeof navigator !== "undefined" &&
@@ -1593,9 +1591,8 @@ export function EventDetailView({
         (typeof navigator.canShare !== "function" || navigator.canShare({ files: [shareFile] }));
 
       if (canShareFiles) {
-        // Send title + text + files. We omit `url` to prevent WhatsApp
-        // from generating a duplicate link-preview card alongside the image.
-        // The URL is already embedded inside shareText.
+        // Send title + text + files only: no URL, the group card is a
+        // save-the-date and each guest confirms through their own link.
         await navigator.share({
           title: shareTitle,
           text: shareText,
@@ -1605,7 +1602,7 @@ export function EventDetailView({
         return;
       }
 
-      // Desktop fallback: copy the text (with RSVP link) to clipboard,
+      // Desktop fallback: copy the text to clipboard,
       // then download the image as a separate file.
       try {
         await navigator.clipboard.writeText(shareText);
@@ -2892,6 +2889,9 @@ export function EventDetailView({
                       <Icon name="camera" className="w-4 h-4" />
                       {isSharingInvitationImage ? t("event_share_card_generating") : t("event_share_card_action")}
                     </button>
+                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 text-center">
+                      {t("event_share_card_group_hint")}
+                    </p>
                   </div>
 
                   {/* ── Guest list ── */}
@@ -3304,7 +3304,7 @@ export function EventDetailView({
               hostAvatarUrl={hostAvatarUrl}
               appName={t("app_name")}
               subtitle={t("event_share_card_subtitle")}
-              footerMessage={t("event_share_card_footer_message")}
+              footerMessage={t("event_share_card_footer_group")}
               dateLabel={t("date")}
               locationLabel={t("field_place")}
               hostLabel={t("event_share_card_host_label")}

@@ -2758,15 +2758,6 @@ function DashboardScreenContent({
     }
     return totals;
   }, [selectedEventDetailInvitations]);
-  const selectedEventDetailPrimaryShare = useMemo(() => {
-    for (const invitationItem of selectedEventDetailInvitations) {
-      const payload = buildInvitationSharePayload(invitationItem);
-      if (payload?.url) {
-        return payload;
-      }
-    }
-    return null;
-  }, [selectedEventDetailInvitations, buildInvitationSharePayload]);
   const selectedEventDetailGuests = useMemo(
     () =>
       selectedEventDetailInvitations.map((invitationItem) => {
@@ -10023,7 +10014,6 @@ function DashboardScreenContent({
               handleGenerateEventIcebreaker,
               handleCloseEventIcebreakerPanel,
               handleOpenEventIcebreakerPanel,
-              selectedEventDetailPrimaryShare,
               openInvitationCreate,
               selectedEventDetailInvitations,
               selectedEventDetailStatusCounts,
