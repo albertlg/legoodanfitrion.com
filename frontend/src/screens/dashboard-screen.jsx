@@ -3484,7 +3484,6 @@ function DashboardScreenContent({
     const hasHealthAlerts = selectedEventHealthAlerts.length > 0;
     const hasAdvancedConfig = Boolean(
       selectedEventSettings.allow_plus_one ||
-      selectedEventSettings.auto_reminders ||
       selectedEventSettings.dress_code !== "none" ||
       selectedEventSettings.playlist_mode !== "host_only"
     );
@@ -3503,7 +3502,6 @@ function DashboardScreenContent({
     selectedEventDetailStatusCounts.pending,
     selectedEventHealthAlerts.length,
     selectedEventSettings.allow_plus_one,
-    selectedEventSettings.auto_reminders,
     selectedEventSettings.dress_code,
     selectedEventSettings.playlist_mode,
     t
