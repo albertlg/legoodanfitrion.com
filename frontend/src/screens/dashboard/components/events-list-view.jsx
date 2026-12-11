@@ -350,7 +350,7 @@ export function EventsListView({
 
                           {/* Status */}
                           <td className="text-sm text-gray-900 dark:text-white align-middle block md:table-cell py-2 md:py-3 px-0 md:px-4 border-b border-black/5 dark:border-white/5 md:border-none last:border-0 overflow-hidden">
-                            <span className={`${statusClass(eventItem.status)} truncate block max-w-max`} title={statusText(t, eventItem.status)}>{statusText(t, eventItem.status)}</span>
+                            <span className={`status-pill ${statusClass(eventItem.status)} truncate block max-w-max`} title={statusText(t, eventItem.status)}>{statusText(t, eventItem.status)}</span>
                           </td>
 
                           {/* RSVP Progress */}

@@ -651,7 +651,7 @@ export function GuestDetailView({
 
                                                     <td className="block md:table-cell flex flex-col md:flex-row md:items-center justify-between py-2 md:py-4 px-0 md:px-5 border-b border-black/5 dark:border-white/5 md:border-none last:border-0">
                                                         <span className="md:hidden text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">RSVP</span>
-                                                        <span className={`inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide border w-fit ${statusClass(invitationItem.status)}`}>
+                                                        <span className={`inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide border w-fit status-pill ${statusClass(invitationItem.status)}`}>
                                                             {statusText(t, invitationItem.status)}
                                                         </span>
                                                     </td>

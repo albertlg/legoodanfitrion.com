@@ -193,7 +193,7 @@ export function RsvpScene({ t }) {
               >
                 <AvatarCircle label={names[row.id]} size={28} />
                 <span className="flex-1 min-w-0 text-sm font-semibold text-gray-900 dark:text-white truncate">{names[row.id]}</span>
-                <span className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide border leading-none status-${state.status}`}>
+                <span className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide border leading-none status-pill status-${state.status}`}>
                   {statusLabel(state.status)}
                 </span>
               </li>

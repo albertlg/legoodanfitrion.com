@@ -2542,7 +2542,7 @@ export function EventDetailView({
           </div>
           <div className="relative z-10 h-full flex flex-col justify-end p-5 sm:p-6 md:p-8">
             <div className="flex flex-wrap gap-2 mb-3">
-              <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide border ${statusClass(selectedEventDetail.status)}`}>
+              <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide border status-pill ${statusClass(selectedEventDetail.status)}`}>
                 {statusText(t, selectedEventDetail.status)}
               </span>
               {selectedEventDetail.event_type ? (
@@ -2583,7 +2583,7 @@ export function EventDetailView({
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="[font-family:var(--font-display)] text-2xl font-black text-gray-900 dark:text-white truncate">{selectedEventDetail?.title || t("event_detail_title")}</h2>
                 {selectedEventDetail ? (
-                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide border ${statusClass(selectedEventDetail.status)}`}>{statusText(t, selectedEventDetail.status)}</span>
+                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide border status-pill ${statusClass(selectedEventDetail.status)}`}>{statusText(t, selectedEventDetail.status)}</span>
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -2923,7 +2923,7 @@ export function EventDetailView({
                                 ) : null}
                               </button>
                               {/* Status badge */}
-                              <span className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide border leading-none ${statusClass(row.invitation.status)}`}>
+                              <span className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide border leading-none status-pill ${statusClass(row.invitation.status)}`}>
                                 {statusText(t, row.invitation.status)}
                               </span>
                               {/* Action buttons — compact icons */}
@@ -3030,7 +3030,7 @@ export function EventDetailView({
                                     </span>
                                   </td>
                                   <td className="py-2.5 px-2 align-middle min-w-0 overflow-hidden">
-                                    <span className={`px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border shadow-sm inline-block max-w-full truncate align-middle ${statusClass(row.invitation.status)}`}>
+                                    <span className={`px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border shadow-sm inline-block max-w-full truncate align-middle status-pill ${statusClass(row.invitation.status)}`}>
                                       {statusText(t, row.invitation.status)}
                                     </span>
                                   </td>
@@ -3098,11 +3098,11 @@ export function EventDetailView({
                       <ul className="flex flex-col gap-5 relative z-10">
                         {selectedEventRsvpTimeline.map((item) => (
                           <li key={item.id} className="flex gap-4 items-start">
-                            <span className={`w-2.5 h-2.5 rounded-full mt-1.5 ring-4 ring-white dark:ring-gray-900 shrink-0 ${statusClass(item.status).replace('text-', 'bg-').replace('border-', 'bg-') || 'bg-gray-400'}`} />
+                            <span className={`w-2.5 h-2.5 rounded-full mt-1.5 ring-4 ring-white dark:ring-gray-900 shrink-0 timeline-dot ${statusClass(item.status)}`} />
                             <div className="flex flex-col gap-1">
                               <p className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                                 {item.name}
-                                <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider border shadow-sm ${statusClass(item.status)}`}>{statusText(t, item.status)}</span>
+                                <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider border shadow-sm status-pill ${statusClass(item.status)}`}>{statusText(t, item.status)}</span>
                               </p>
                               <p className="text-xs text-gray-500 dark:text-gray-400">
                                 {item.isResponse ? t("event_detail_timeline_response") : t("event_detail_timeline_sent")} · {formatDate(item.date, language, t("no_date"))}
