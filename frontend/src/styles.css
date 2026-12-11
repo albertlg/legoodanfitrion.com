@@ -7,6 +7,8 @@
    la fuente de texto de la marca, igual que el body y el panel. */
 @theme {
   --font-sans: "DM Sans", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  /* Motion (design.md §14): salida suave, sin rebote. Clase: ease-lga */
+  --ease-lga: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -7256,41 +7258,20 @@ body {
     padding: 0.1rem 0.3rem;
   }
 
+  /* Política global de movimiento reducido (design.md §14): todo el sitio,
+     dashboard incluido. framer-motion la sigue vía MotionConfig en las
+     pantallas que lo cargan (dashboard y RSVP). */
   @media (prefers-reduced-motion: reduce) {
-
-    .landing-reveal,
-    .landing-toast,
-    .landing-nav-link::after,
-    .landing-interactive-card,
-    .landing-hero-media,
-    .landing-hero-media-overlay,
-    .landing-faq-answer-wrap {
-      animation: none !important;
-      transition: none !important;
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
 
     .landing-reveal {
       opacity: 1 !important;
       transform: none !important;
-    }
-
-    .view-transition,
-    .workspace-content,
-    .mobile-subnav-panel,
-    .workspace-tab,
-    .workspace-card,
-    .mobile-nav-track,
-    .mobile-panel-next,
-    .kpi-card,
-    .btn,
-    .nav-btn,
-    .control-icon-btn,
-    .hamburger-btn,
-    .host-check-item-pop,
-    .host-check-icon-pop,
-    .host-check-badge-pop {
-      animation: none !important;
-      transition: none !important;
     }
   }
 

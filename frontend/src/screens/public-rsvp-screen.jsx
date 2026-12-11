@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion as Motion } from "framer-motion";
+import { motion as Motion, MotionConfig } from "framer-motion";
 import { BrandMark } from "../components/brand-mark";
 import { Controls } from "../components/controls";
 import { Icon } from "../components/icons";
@@ -830,7 +830,7 @@ function RsvpSuccessView({ t, onOpenGlobalGuestProfile, onOpenHostApp, dietaryNe
   );
 }
 
-function PublicRsvpScreen({ token, language, setLanguage, themeMode, setThemeMode, t }) {
+function PublicRsvpScreenContent({ token, language, setLanguage, themeMode, setThemeMode, t }) {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [pageError, setPageError] = useState("");
@@ -2068,6 +2068,16 @@ function PublicRsvpScreen({ token, language, setLanguage, themeMode, setThemeMod
         crea un stacking context que mata backdrop-filter en hijos fixed. */}
     {showGuestAiAssistant ? <GuestAiAssistant t={t} context={guestAiContext} token={token} language={language} /> : null}
   </>
+  );
+}
+
+// Respeta prefers-reduced-motion en todo lo animado con framer-motion de esta
+// pantalla (design.md §14). Vive aquí y no en App.jsx para no meter framer en la landing.
+function PublicRsvpScreen(props) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <PublicRsvpScreenContent {...props} />
+    </MotionConfig>
   );
 }
 

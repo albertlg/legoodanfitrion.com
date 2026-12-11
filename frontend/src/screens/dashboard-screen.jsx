@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion as Motion } from "framer-motion";
+import { motion as Motion, MotionConfig } from "framer-motion";
 import { InlineMessage } from "../components/inline-message";
 import { MultiSelectField } from "../components/forms/multi-select-field";
 import { DashboardLayout } from "../components/layout/DashboardLayout";
@@ -400,7 +400,7 @@ function normalizeDashboardPageSize(value, fallback) {
   return fallback;
 }
 
-function DashboardScreen({
+function DashboardScreenContent({
   t,
   language,
   setLanguage,
@@ -10560,6 +10560,16 @@ function DashboardScreen({
         </div>
       )}
     </Motion.div>
+  );
+}
+
+// Respeta prefers-reduced-motion en todo lo animado con framer-motion de esta
+// pantalla (design.md §14). Vive aquí y no en App.jsx para no meter framer en la landing.
+function DashboardScreen(props) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <DashboardScreenContent {...props} />
+    </MotionConfig>
   );
 }
 
