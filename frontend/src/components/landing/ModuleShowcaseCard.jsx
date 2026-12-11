@@ -39,6 +39,8 @@ function togglesAtStep(step) {
 // Escena interactiva (design.md §14): los interruptores son controles reales,
 // así que no lleva role="img". El reproductor solo decide cuándo hay autoplay:
 // en pantalla, sin movimiento reducido y sin pausa del usuario ni hover.
+// Regla: el control explícito manda. Reanudar con el botón anula la pausa por
+// hover, y la pausa por hover solo cuenta con ratón (en táctil no hay «salir»).
 export function ModuleShowcaseCard({ t }) {
     const [hovered, setHovered] = useState(false);
     const [manualToggles, setManualToggles] = useState({});
@@ -48,6 +50,11 @@ export function ModuleShowcaseCard({ t }) {
     });
 
     const toggles = useMemo(() => ({ ...togglesAtStep(step), ...manualToggles }), [step, manualToggles]);
+
+    const handleAutoToggle = () => {
+        if (userPaused) setHovered(false);
+        togglePause();
+    };
 
     const handleToggle = (moduleKey, enabled) => {
         setManualToggles((prev) => ({ ...prev, [moduleKey]: enabled }));
@@ -66,8 +73,10 @@ export function ModuleShowcaseCard({ t }) {
         <article
             ref={containerRef}
             className="w-full max-w-md bg-white/95 dark:bg-gray-900/95 border border-black/10 dark:border-white/10 rounded-3xl shadow-2xl shadow-black/10 dark:shadow-black/40 p-5 sm:p-6 flex flex-col gap-4 backdrop-blur-xl"
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
+            onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setHovered(true);
+            }}
+            onPointerLeave={() => setHovered(false)}
             aria-label={t("event_modules_section_title")}
         >
             <header className="flex items-start justify-between gap-3">
@@ -87,12 +96,13 @@ export function ModuleShowcaseCard({ t }) {
                 {canPlay ? (
                     <button
                         type="button"
-                        onClick={togglePause}
+                        onClick={handleAutoToggle}
                         aria-pressed={userPaused}
-                        aria-label={userPaused ? t("motion_resume") : t("motion_pause")}
                         className={`${autoBadgeClassName} cursor-pointer transition-all duration-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900`}
                     >
                         {autoBadgeContent}
+                        {/* El nombre accesible empieza por el texto visible «Auto» (WCAG 2.5.3) */}
+                        <span className="sr-only">: {userPaused ? t("motion_resume") : t("motion_pause")}</span>
                     </button>
                 ) : (
                     <span className={autoBadgeClassName} aria-hidden="true">
