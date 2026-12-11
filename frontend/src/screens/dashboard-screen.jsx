@@ -5397,7 +5397,6 @@ function DashboardScreenContent({
       setEventIsMultiDay(false);
     }
     setEventIsMultiDay(false);
-    setEventAutoReminders(true);
     setEventAllowPlusOne(Boolean(templateItem.allowPlusOne));
     setEventDressCode(templateItem.dressCode || "none");
     setEventPlaylistMode(templateItem.playlistMode || "host_only");

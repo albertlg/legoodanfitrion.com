@@ -406,11 +406,11 @@ export function buildEventHostPlaybook({ eventDetail, eventContext, eventInsight
     const risks = [];
 
     if (riskHealthItems.length > 0) risks.push({ id: "risk-health", level: "status-no", label: t("event_planner_host_risk_health_title"), detail: interpolateText(t("event_planner_host_risk_health_detail"), { items: riskHealthItems.slice(0, 5).join(", ") }) });
-    if (pending > 0) risks.push({ id: "risk-rsvp", level: "status-no", label: t("event_planner_host_risk_rsvp_title"), detail: interpolateText(t("event_planner_host_risk_rsvp_detail"), { pending, total }) });
+    if (pending > 0) risks.push({ id: "risk-rsvp", level: pendingRate >= 0.35 ? "status-no" : "status-pending", label: t("event_planner_host_risk_rsvp_title"), detail: interpolateText(t("event_planner_host_risk_rsvp_detail"), { pending, total }) });
     if (allowPlusOne && plusOneEstimated >= 2) risks.push({ id: "risk-capacity", level: "status-maybe", label: t("event_planner_host_risk_capacity_title"), detail: interpolateText(t("event_planner_host_risk_capacity_detail"), { expected: expectedGuestsWithPlusOne }) });
     if (playlistModeKey === "host_only" && musicHighlights.length >= 3) risks.push({ id: "risk-playlist", level: "status-pending", label: t("event_planner_host_risk_playlist_title"), detail: interpolateText(t("event_planner_host_risk_playlist_detail"), { count: musicHighlights.length }) });
     if (eventInsights?.timingRecommendation === "start_with_buffer") risks.push({ id: "risk-timing", level: "status-maybe", label: t("event_planner_host_risk_timing_title"), detail: t("event_planner_host_risk_timing_detail") });
-    if (healthAlerts.length === 0 && pendingRate < 0.2) risks.push({ id: "risk-none", level: "status-yes", label: t("event_planner_host_risk_none_title"), detail: t("event_planner_host_risk_none_detail") });
+    if (healthAlerts.length === 0 && pending === 0) risks.push({ id: "risk-none", level: "status-yes", label: t("event_planner_host_risk_none_title"), detail: t("event_planner_host_risk_none_detail") });
 
     return { acceptanceRate, actionableItems, timeline, ambience, conversation, messages, risks };
 }
