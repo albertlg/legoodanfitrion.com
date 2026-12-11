@@ -38,15 +38,17 @@ const ITEMS = [1, 2, 3, 4, 5];
 const PANEL = "rounded-xl bg-white/60 dark:bg-white/5 border border-black/5 dark:border-white/10 shadow-sm";
 
 export function PlannerScene({ t }) {
-  const { containerRef, step, userPaused, canPlay, togglePause } = useScenePlayer(STEP_DURATIONS);
+  const { containerRef, step, playing, userPaused, canPlay, togglePause } = useScenePlayer(STEP_DURATIONS);
 
   const generating = step === 1 || step === 2;
-  const loaderStep = step === 1 ? 0 : 1;
+  const loaderStep = step <= 1 ? 0 : 1;
   const menuB = step >= 3;
   const shoppingTab = step >= 4;
   const checked = step >= 7 ? 3 : step >= 6 ? 2 : step >= 5 ? 1 : 0;
   const progress = Math.round((checked / TOTAL_ITEMS) * 100);
   const activeTab = shoppingTab ? "shopping" : "menu";
+  // Las animaciones infinitas del cargador también se paran con la pausa (WCAG 2.2.2)
+  const loaderAnimating = generating && playing;
 
   // Cambio en dos tiempos: lo que sale se apaga antes de que entre lo nuevo
   const show = (visible) => `transition-opacity duration-200 ease-lga ${visible ? "opacity-100 delay-200" : "opacity-0 delay-0"}`;
@@ -190,8 +192,8 @@ export function PlannerScene({ t }) {
           <section className="w-full max-w-xs rounded-3xl border border-white/20 dark:border-white/10 bg-white/80 dark:bg-gray-900/85 backdrop-blur-2xl shadow-2xl p-5">
             <div className="flex flex-col items-center text-center gap-3">
               <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-100/90 dark:bg-blue-900/30 border border-blue-200/80 dark:border-blue-700/40">
-                <Icon name="sparkle" className="w-6 h-6 text-blue-600 dark:text-blue-300 animate-pulse motion-reduce:animate-none" />
-                {generating ? (
+                <Icon name="sparkle" className={`w-6 h-6 text-blue-600 dark:text-blue-300 ${loaderAnimating ? "animate-pulse motion-reduce:animate-none" : ""}`} />
+                {loaderAnimating ? (
                   <span className="absolute -inset-1 rounded-2xl border border-blue-400/40 dark:border-blue-500/30 animate-ping motion-reduce:animate-none" />
                 ) : null}
               </div>

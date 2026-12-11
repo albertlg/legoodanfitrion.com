@@ -176,7 +176,7 @@ export function ExpensesScene({ t, language }) {
             </ul>
           </div>
           <span
-            className={`inline-flex items-center justify-center gap-2 bg-[#25D366] text-white rounded-lg font-semibold px-3 py-1.5 text-xs transition-transform duration-200 ease-lga ${sending ? "scale-95" : "scale-100"}`}
+            className={`inline-flex items-center justify-center gap-2 bg-[#25D366] text-white rounded-lg font-semibold px-3 py-1.5 text-xs transition-all duration-200 ease-lga ${sending ? "scale-95" : "scale-100"} ${added ? "" : "opacity-60"}`}
           >
             <Icon name="message" className="w-3.5 h-3.5" /> <span className="truncate">{t("event_expenses_whatsapp_action")}</span>
           </span>

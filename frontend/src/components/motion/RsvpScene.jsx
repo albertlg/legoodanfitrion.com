@@ -30,10 +30,13 @@ import { useScenePlayer } from "./useScenePlayer";
 // píldora · 4 viaja · 5 «Más tarde» · 6 lista al día (reposo y estático)
 const STEP_DURATIONS = [1100, 900, 600, 250, 1000, 1200, 3600];
 
-// Filas visibles de la lista: posición y estado antes y después.
+// Filas visibles de la lista: posición y estado antes y después. El producto
+// ordena por responded_at || created_at, de más reciente a más antiguo
+// (dashboard-screen.jsx ~2741): antes arriba están las cuatro invitaciones
+// más nuevas, aún pendientes; después, las cuatro respuestas más recientes.
 const ROWS = [
-  { id: "julia", before: { pos: 0, status: "yes" }, after: { pos: 2, status: "yes" } },
-  { id: "alex", before: { pos: 1, status: "yes" }, after: { pos: 3, status: "yes" } },
+  { id: "julia", before: { pos: 0, status: "pending" }, after: { pos: 2, status: "yes" } },
+  { id: "alex", before: { pos: 1, status: "pending" }, after: { pos: 3, status: "yes" } },
   { id: "pau", before: { pos: 2, status: "pending" }, after: { pos: 0, status: "yes" } },
   { id: "ines", before: { pos: 3, status: "pending" }, after: { pos: 1, status: "no" } }
 ];
