@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Icon } from "../../../components/icons";
 import { InlineMessage } from "../../../components/inline-message";
+import { toIntlLocale } from "../../../lib/intl-locale";
 
 const FINANCE_MODES = [
   { key: "fixed_price", labelKey: "event_finance_mode_fixed_price_label", hintKey: "event_finance_mode_fixed_price_hint" },
@@ -12,13 +13,6 @@ const FINANCE_MODES = [
   }
 ];
 
-const LOCALE_BY_LANGUAGE = {
-  es: "es-ES",
-  ca: "ca-ES",
-  en: "en-GB",
-  fr: "fr-FR",
-  it: "it-IT"
-};
 
 const PRIMARY_BUTTON_CLASS =
   "inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold px-4 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-60 disabled:cursor-not-allowed";
@@ -32,7 +26,7 @@ function formatMoneyCompact(value, language) {
   if (!Number.isFinite(numericValue)) {
     return "0";
   }
-  const locale = LOCALE_BY_LANGUAGE[String(language || "").trim().toLowerCase()] || "es-ES";
+  const locale = toIntlLocale(language);
   const hasDecimals = Math.abs(numericValue % 1) > 0.000001;
   return new Intl.NumberFormat(locale, {
     minimumFractionDigits: hasDecimals ? 2 : 0,

@@ -34,6 +34,7 @@ import coverMeeting from "../../../assets/images/event-covers/meeting.webp";
 import coverParty from "../../../assets/images/event-covers/party.webp";
 import coverRomanticDate from "../../../assets/images/event-covers/romantic-date.webp";
 import coverDefault from "../../../assets/images/landing-hero-1600.webp";
+import { toIntlLocale } from "../../../lib/intl-locale";
 
 /** Icon/colour config for the accordion header of each registry module. */
 const MODULE_ACCORDION_CONFIG = {
@@ -145,13 +146,6 @@ function getEventCoverImageUrl(eventItem) {
   return getFallbackEventCoverUrl(eventItem.event_type);
 }
 
-const LOCALE_BY_LANGUAGE = {
-  es: "es-ES",
-  ca: "ca-ES",
-  en: "en-GB",
-  fr: "fr-FR",
-  it: "it-IT"
-};
 const configuredApiUrl = String(
   import.meta.env.VITE_API_URL ||
     import.meta.env.VITE_API_BASE_URL ||
@@ -243,7 +237,7 @@ function formatMoneyAmount(value, language) {
   if (!Number.isFinite(numericValue)) {
     return "0,00";
   }
-  const locale = LOCALE_BY_LANGUAGE[String(language || "").trim().toLowerCase()] || "es-ES";
+  const locale = toIntlLocale(language);
   return new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2

@@ -1,16 +1,10 @@
 // Importes de las escenas con el mismo formato que el producto
-// (formatMoneyAmount de event-detail-view.jsx): mismo mapa de locales,
+// (formatMoneyAmount de event-detail-view.jsx): mismo locale (toIntlLocale),
 // 2 decimales y sin el símbolo «€», que pone cada texto.
-const LOCALE_BY_LANGUAGE = {
-  es: "es-ES",
-  ca: "ca-ES",
-  en: "en-GB",
-  fr: "fr-FR",
-  it: "it-IT"
-};
+import { toIntlLocale } from "../../lib/intl-locale";
 
 export function formatSceneMoney(value, language) {
-  const locale = LOCALE_BY_LANGUAGE[String(language || "").trim().toLowerCase()] || "es-ES";
+  const locale = toIntlLocale(language);
   return new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
