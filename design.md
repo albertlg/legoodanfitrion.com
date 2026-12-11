@@ -271,7 +271,7 @@ Full rationale: `docs/superpowers/specs/2026-12-11-motion-ui-marca-design.md`.
 | travel | 900–1100 ms | Pill travelling between cards |
 | reading pause | ≥ 3 s | Rest frame before the loop restarts |
 
-Signal colours: **amber** = “someone needs something”; **emerald** = “resolved”. Never red.
+Signal colours: **amber** = “someone needs something”; **emerald** = “resolved”. Never red — except product status colours a scene reproduces as-is (truthfulness rule), e.g. the red «No» pill.
 Time-jump markers («Más tarde») are neutral grey: they narrate time, they are not a signal.
 
 ### 14.2 Scene player (`components/motion/useScenePlayer.js`)
@@ -283,7 +283,7 @@ useScenePlayer(durations, { loop = true, threshold = 0.4, restStep = last, exter
 
 - **First render = rest frame** (`restStep`). Prerendered HTML contains the complete, visible scene; never hide public content at `opacity: 0` waiting for JS.
 - Reduced-motion preference starts as `null`; no rewind until it is known (avoids rest → 0 → rest flashes).
-- Plays only while ≥ 40 % of the scene is on screen — or the scene fills ≥ 40 % of the screen, so a scene taller than the screen ÷ 0.4 (landscape phones) still plays; stops off screen.
+- Plays only while ≥ 40 % of the scene is on screen; when that much cannot fit (a scene taller than the screen ÷ 0.4, e.g. landscape phones), it plays once it fills ≥ 80 % of the screen. Stops off screen.
 - `prefers-reduced-motion: reduce` (also when it changes live): rest frame, no playback, no pause button (`canPlay = false`).
 - Visible pause control: `ScenePauseButton` (`aria-pressed`, secondary button style, focus ring) — WCAG 2.2.2.
 

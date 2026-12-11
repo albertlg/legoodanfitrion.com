@@ -54,16 +54,14 @@ export function useScenePlayer(
   useEffect(() => {
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return undefined;
-    // Visible = el umbral de la escena o el mismo umbral de la pantalla: una
-    // escena más alta que la pantalla / umbral (móvil apaisado) nunca llegaría
-    // al 40 % de sí misma y se quedaría parada en el primer paso.
+    // Visible = el umbral de la escena. Si la escena es tan alta que ese umbral
+    // no cabe en pantalla (móvil apaisado), basta con que ocupe el 80 % de la
+    // pantalla; si no, se quedaría parada en el primer paso.
     const observer = new IntersectionObserver(
       ([entry]) => {
         const viewportHeight = entry.rootBounds?.height || window.innerHeight;
-        setInView(
-          entry.isIntersecting &&
-            (entry.intersectionRatio >= threshold || entry.intersectionRect.height >= viewportHeight * threshold)
-        );
+        const needed = Math.min(entry.boundingClientRect.height * threshold, viewportHeight * 0.8);
+        setInView(entry.isIntersecting && entry.intersectionRect.height >= needed);
       },
       { threshold: OBSERVER_STEPS }
     );
