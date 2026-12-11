@@ -2730,5 +2730,7 @@
   "uc_expat_page_faq_8_q": "¿LGA tiene en cuenta restricciones dietéticas culturales como halal o kosher?",
   "uc_expat_page_faq_8_a": "Sí. El sistema de restricciones alimentarias incluye opciones para halal, kosher, jain y otros regímenes culturales o religiosos, garantizando que nadie se quede sin comer.",
   "landing_footer_cookies": "Cookies",
-  "legal_cookie_settings": "Configurar cookies"
+  "legal_cookie_settings": "Configurar cookies",
+  "motion_pause": "Pausar animación",
+  "motion_resume": "Reanudar animación"
 }

@@ -2730,5 +2730,7 @@
   "uc_expat_page_faq_8_q": "LGA tient-il compte des restrictions alimentaires culturelles comme le halal ou le casher ?",
   "uc_expat_page_faq_8_a": "Oui. Le système de restrictions alimentaires inclut des options pour le halal, le casher, le jaïn et d'autres régimes culturels ou religieux, garantissant que personne ne reste sans manger.",
   "landing_footer_cookies": "Cookies",
-  "legal_cookie_settings": "Paramètres des cookies"
+  "legal_cookie_settings": "Paramètres des cookies",
+  "motion_pause": "Mettre l'animation en pause",
+  "motion_resume": "Reprendre l'animation"
 }

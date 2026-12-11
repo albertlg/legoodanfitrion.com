@@ -2730,5 +2730,7 @@
   "uc_expat_page_faq_8_q": "Does LGA cater for cultural dietary requirements like halal or kosher?",
   "uc_expat_page_faq_8_a": "Yes. The dietary restrictions system includes options for halal, kosher, jain and other cultural or religious requirements, ensuring everyone has something to eat.",
   "landing_footer_cookies": "Cookies",
-  "legal_cookie_settings": "Cookie settings"
+  "legal_cookie_settings": "Cookie settings",
+  "motion_pause": "Pause animation",
+  "motion_resume": "Resume animation"
 }
