@@ -238,6 +238,8 @@ transition-transform duration-500 ease-out
 - `ModuleShowcaseCard` in hero right column.
 - `InteractiveDemo` MockAppShell in #landing-demo-section.
 
+**Exception — motion scenes (§14):** two-person narrative scenes (`components/motion/*Scene.jsx`, e.g. `AllergyScene`) are diagrams of a relationship, not a preview of one screen. They are **never tilted**. `ModuleShowcaseCard` and `InteractiveDemo` keep their tilt.
+
 ---
 
 ## 13) Third-Party Embed Chrome Masking
@@ -249,3 +251,54 @@ When embedding a third-party iframe (Google Maps, YouTube, etc.) as background d
 
 **Why:** cross-origin iframes can't be fully styled; strip + gradient guarantees the UI is ours, not Google's. Applied in `event-detail-view.jsx` hero cover.
 
+---
+
+## 14) Motion
+
+Full rationale: `docs/superpowers/specs/2026-12-11-motion-ui-marca-design.md`.
+
+**Core idea — “what one person cares for, the other notices”.** Motion is a brand device, not decoration. Every scene shows cause and effect **between two people** (guest ↔ host). Visual signature: a small pill that **travels** from one card to the other along a line.
+
+**Truthfulness rule (mandatory).** Every step of a scene must be something LGA actually does. No invented features (no “seen” receipts, no “Bizum ✓” per guest, no automatic reminders). The scene's header comment lists each step with its real source in the code.
+
+### 14.1 Tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `ease-lga` (`--ease-lga`) | `cubic-bezier(0.22, 1, 0.36, 1)` | Default easing for scenes. No bounce. |
+| fast | 150–200 ms | Hover, pill fade in/out |
+| medium | 300–500 ms | Chip, row and text state changes |
+| travel | 900–1100 ms | Pill travelling between cards |
+| reading pause | ≥ 3 s | Rest frame before the loop restarts |
+
+Signal colours: **amber** = “someone needs something”; **emerald** = “resolved”. Never red.
+
+### 14.2 Scene player (`components/motion/useScenePlayer.js`)
+
+```
+useScenePlayer(durations, { loop = true, threshold = 0.4, restStep = last, externallyPaused = false })
+→ { containerRef, step, playing, userPaused, reducedMotion (null until known), canPlay, togglePause(), pause() }
+```
+
+- **First render = rest frame** (`restStep`). Prerendered HTML contains the complete, visible scene; never hide public content at `opacity: 0` waiting for JS.
+- Reduced-motion preference starts as `null`; no rewind until it is known (avoids rest → 0 → rest flashes).
+- Plays only while ≥ 40 % of the scene is on screen; stops off screen.
+- `prefers-reduced-motion: reduce` (also when it changes live): rest frame, no playback, no pause button (`canPlay = false`).
+- Visible pause control: `ScenePauseButton` (`aria-pressed`, secondary button style, focus ring) — WCAG 2.2.2.
+
+**Picture scenes vs interactive scenes.**
+- Picture scenes (e.g. `AllergyScene`): the canvas gets `role="img"` + a translated `aria-label` that narrates the scene; the pause button sits outside it. Container: `motion-reduce:[&_*]:!transition-none`.
+- Interactive scenes (e.g. `ModuleShowcaseCard`): real controls stay real — no `role="img"`. The player only gates autoplay (on screen, not reduced, not paused, not hovered); touching a control pauses autoplay. Its pause control can be an existing element (the “Auto” badge).
+
+### 14.3 Rules
+
+- **One scene per landing section.**
+- All copy through `t("literal_key")` (the public-locale split only detects literal keys); character names are translated keys too.
+- Text that is the payoff of a scene must never be truncated at any width or language: shorten copy or drop secondary labels to an icon on narrow layouts.
+- **`animate-in` / `fade-in` / `slide-in-from-*` (tw-animate-css) are forbidden on prerendered public content** — they start at opacity 0 and can delay LCP. They are fine in the app (modals, dashboard, toasts).
+- No new JS libraries on the landing. framer-motion stays in the screens that already load it.
+
+### 14.4 Reduced-motion policy (global)
+
+- `styles.css`: under `prefers-reduced-motion: reduce`, every animation and transition on the site (dashboard included) is cut to `0.01ms`.
+- framer-motion: `<MotionConfig reducedMotion="user">` wraps `DashboardScreen` and `PublicRsvpScreen` — **not** `App.jsx`, so framer never reaches the landing bundle.
