@@ -10,6 +10,7 @@ import { Helmet } from "react-helmet-async";
 import { GlobalFooter } from "../components/global-footer";
 import { PublicLink } from "../components/public-link";
 import { ModuleShowcaseCard } from "../components/landing/ModuleShowcaseCard";
+import { AllergyScene } from "../components/motion/AllergyScene";
 // Foto de la landing servida desde la propia web (Unsplash, licencia Unsplash).
 import heroImage800Jpg from "../assets/images/landing-hero-800.jpg";
 import heroImage800Webp from "../assets/images/landing-hero-800.webp";
@@ -877,6 +878,9 @@ function LandingScreen({
                   <p className="mt-auto text-[11px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 pt-5 border-t border-black/5 dark:border-white/10">{t("landing_two_worlds_b2b_examples")}</p>
                 </article>
               </div>
+
+              {/* Escena de motion «La alergia que llega» (design.md §14) */}
+              <AllergyScene t={t} />
             </section>
 
             <section id="caracteristicas" className="py-24 px-6 w-full max-w-6xl mx-auto flex flex-col items-center">
