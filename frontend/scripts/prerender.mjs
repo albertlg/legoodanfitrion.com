@@ -105,7 +105,9 @@ async function main() {
             assertPublicLocaleKeys(result);
             const outPath = outputPathForRoute(route);
             await mkdir(dirname(outPath), { recursive: true });
-            await writeFile(outPath, buildPage(template, result, serializeForScript), "utf-8");
+            const page = buildPage(template, result, serializeForScript);
+            if (/[\u0000\uFFFD]/.test(page)) throw new Error("caracteres corruptos (NUL o U+FFFD) en el HTML");
+            await writeFile(outPath, page, "utf-8");
         } catch (err) {
             failures.push({ route, reason: err?.message || String(err) });
         }

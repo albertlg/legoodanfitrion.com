@@ -26,12 +26,16 @@ async function loadRouteData(route, language) {
     return { [initialDataKeys.postList(language)]: posts };
 }
 
+// El stream de React 18.3.1 mete a veces un byte NUL de más cuando un carácter
+// de varios bytes (è, ’, —…) no cabe al final de su búfer interno. No se pierde
+// texto: quitar los NUL deja exactamente la salida de renderToString síncrono.
+// Los trozos se juntan antes de decodificar para no partir ningún carácter.
 function renderToString(element) {
     return new Promise((resolve, reject) => {
-        let html = "";
+        const chunks = [];
         const sink = new PassThrough();
-        sink.on("data", (chunk) => { html += chunk.toString(); });
-        sink.on("end", () => resolve(html));
+        sink.on("data", (chunk) => { chunks.push(Buffer.from(chunk)); });
+        sink.on("end", () => resolve(Buffer.concat(chunks).toString("utf8").replace(/\u0000/g, "")));
         const { pipe } = renderToPipeableStream(element, {
             onAllReady() { pipe(sink); },
             onShellError: reject,
