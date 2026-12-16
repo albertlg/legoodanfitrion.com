@@ -11,6 +11,7 @@ import { PublicLink } from "../components/public-link";
 import { GlobalFooter } from "../components/global-footer";
 import InteractiveDemo from "../components/landing/InteractiveDemo";
 import { generateBlogSchema } from "../lib/blog-schema";
+import { toInternalPath } from "../lib/internal-link";
 
 const SUPPORTED_LANGUAGES = new Set(["es", "ca", "en", "fr", "it"]);
 
@@ -47,7 +48,25 @@ function buildSeoTranslations(post, language, slug) {
     return Array.from(translations.values());
 }
 
-function createPortableTextComponents({ t, language }) {
+const LINK_CLASS = "text-blue-600 dark:text-blue-400 hover:underline decoration-2 underline-offset-2";
+
+// Enlace del cuerpo del post: los de la propia web navegan en la misma pestaña
+// sin recargar (salvo Cmd/Ctrl/Shift/clic central); los externos, en otra.
+function PostLink({ href, onNavigate, children }) {
+    const internalPath = toInternalPath(href);
+    if (!internalPath) {
+        return <a href={href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>{children}</a>;
+    }
+    const handleClick = (event) => {
+        if (!onNavigate || event.defaultPrevented) return;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onNavigate(internalPath);
+    };
+    return <a href={internalPath} onClick={handleClick} className={LINK_CLASS}>{children}</a>;
+}
+
+function createPortableTextComponents({ t, language, onNavigate }) {
     return {
         block: {
             h2: ({ children, value }) => <h2 id={value._key} className="text-2xl sm:text-3xl font-black mt-12 mb-6 text-gray-900 dark:text-white scroll-mt-32">{children}</h2>,
@@ -82,7 +101,7 @@ function createPortableTextComponents({ t, language }) {
         },
         marks: {
             strong: ({ children }) => <strong className="font-bold text-gray-900 dark:text-white">{children}</strong>,
-            link: ({ children, value }) => <a href={value.href} target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline decoration-2 underline-offset-2">{children}</a>,
+            link: ({ children, value }) => <PostLink href={value?.href} onNavigate={onNavigate}>{children}</PostLink>,
         },
     };
 }
@@ -117,8 +136,8 @@ export function BlogPostScreen({ slug, language, themeMode, setThemeMode, t, onN
         return Array.isArray(schemas) ? schemas : schemas ? [schemas] : [];
     }, [seoPost]);
     const portableTextComponents = useMemo(
-        () => createPortableTextComponents({ t, language: seoLanguage }),
-        [t, seoLanguage]
+        () => createPortableTextComponents({ t, language: seoLanguage, onNavigate }),
+        [t, seoLanguage, onNavigate]
     );
 
     // 1️⃣ PRIMER EFECTO: Traer el post validando el idioma (A prueba de carreras de red)

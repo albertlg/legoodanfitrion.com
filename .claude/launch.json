@@ -28,6 +28,20 @@
       ],
       "port": 4173,
       "cwd": "frontend"
+    },
+    {
+      "name": "frontend-sanity",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173,
+      "cwd": "frontend"
     }
   ]
 }
