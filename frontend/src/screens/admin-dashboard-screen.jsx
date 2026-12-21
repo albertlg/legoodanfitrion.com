@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "../lib/supabaseClient";
 import { isProfessionalEventContext } from "../lib/event-modules";
@@ -8,6 +8,7 @@ import {
 import { AdminAnalyticsWidget } from "./admin/components/admin-analytics-widget";
 
 const PAGE_SIZE = 10;
+const COMMUNICATIONS_LIMIT = 300;
 const configuredApiUrl = String(
   import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || ""
 ).trim();
@@ -35,7 +36,7 @@ function InfoTooltip({ text }) {
       onMouseLeave={() => setShow(false)}
       onClick={() => setShow((s) => !s)}
     >
-      <svg className="w-3.5 h-3.5 text-gray-500 hover:text-gray-300 transition-colors cursor-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="w-3.5 h-3.5 text-gray-400 hover:text-gray-300 transition-colors cursor-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
         <path d="M12 16v-4" />
         <path d="M12 8h.01" />
@@ -67,7 +68,7 @@ function KpiCard({ label, value, subtitle, icon, accent, tooltip }) {
         <span className="text-lg opacity-50">{icon}</span>
       </div>
       <span className="text-3xl font-black text-white tabular-nums relative z-10">{value ?? "—"}</span>
-      {subtitle && <span className="text-xs text-gray-500 relative z-10">{subtitle}</span>}
+      {subtitle && <span className="text-xs text-gray-400 relative z-10">{subtitle}</span>}
     </div>
   );
 }
@@ -84,7 +85,7 @@ function Pagination({ page, totalPages, onPageChange }) {
       >
         Anterior
       </button>
-      <span className="text-xs text-gray-500 tabular-nums">
+      <span className="text-xs text-gray-400 tabular-nums">
         {"P\u00e1gina"} {page} de {totalPages}
       </span>
       <button
@@ -99,23 +100,25 @@ function Pagination({ page, totalPages, onPageChange }) {
 }
 
 // ─── Paginated Table ─────────────────────────────────────────────────
-function PaginatedTable({ title, headers, allRows, emptyMsg = "Sin datos", renderRow }) {
+function PaginatedTable({ title, headers, allRows, emptyMsg = "Sin datos", renderRow, resetKey = "" }) {
   const [page, setPage] = useState(1);
   const totalPages = Math.max(1, Math.ceil(allRows.length / PAGE_SIZE));
   const visibleRows = allRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [allRows.length]);
+  // Vuelve a la primera página si cambian los datos o los filtros (dos filtros
+  // distintos pueden devolver el mismo número de filas).
+  useEffect(() => { setPage(1); }, [allRows.length, resetKey]);
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-2xl overflow-hidden shadow-lg">
       <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
         <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400">{title}</h3>
-        <span className="text-[10px] text-gray-600 tabular-nums">{allRows.length} registros</span>
+        <span className="text-[10px] text-gray-400 tabular-nums">{allRows.length} registros</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-gray-500 uppercase tracking-wider">
+            <tr className="text-left text-xs text-gray-400 uppercase tracking-wider">
               {headers.map((h, i) => (
                 <th key={i} className="px-5 py-3 font-medium">{h}</th>
               ))}
@@ -123,7 +126,7 @@ function PaginatedTable({ title, headers, allRows, emptyMsg = "Sin datos", rende
           </thead>
           <tbody className="divide-y divide-white/5">
             {visibleRows.length === 0 ? (
-              <tr><td colSpan={headers.length} className="px-5 py-8 text-center text-gray-600">{emptyMsg}</td></tr>
+              <tr><td colSpan={headers.length} className="px-5 py-8 text-center text-gray-400">{emptyMsg}</td></tr>
             ) : (
               visibleRows.map((row, i) => (
                 <tr key={i} className="hover:bg-white/5 transition-colors">
@@ -213,7 +216,7 @@ function EmailTypeBadge({ type }) {
 }
 
 function ResendStatusBadge({ status }) {
-  if (!status) return <span className="text-gray-600 text-xs">—</span>;
+  if (!status) return <span className="text-gray-400 text-xs">—</span>;
   const map = {
     delivered: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
     bounced: "bg-red-500/20 text-red-300 border-red-500/30",
@@ -269,7 +272,7 @@ function SignupsChart({ data = [] }) {
   if (!chartData.length) {
     return (
       <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-2xl p-5 shadow-lg flex items-center justify-center h-64">
-        <span className="text-gray-600 text-sm">Sin datos de registros en los últimos 30 días</span>
+        <span className="text-gray-400 text-sm">Sin datos de registros en los últimos 30 días</span>
       </div>
     );
   }
@@ -348,7 +351,7 @@ function HealthBadge({ label, count, okText, warnText, isInfo = false }) {
       </div>
       <div className="min-w-0">
         <p className="text-xs font-bold text-gray-300">{label}</p>
-        <p className={`text-[11px] ${isOk ? "text-gray-500" : "text-amber-400"}`}>
+        <p className={`text-[11px] ${isOk ? "text-gray-400" : "text-amber-400"}`}>
           {isInfo ? okText : (count === 0 ? okText : `${count} ${warnText}`)}
         </p>
       </div>
@@ -369,7 +372,7 @@ function WaitlistTable({ users, fmtDate }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-gray-500 uppercase tracking-wider">
+            <tr className="text-left text-xs text-gray-400 uppercase tracking-wider">
               <th className="px-5 py-3 font-medium">Email</th>
               <th className="px-5 py-3 font-medium">Fecha registro</th>
               <th className="px-5 py-3 font-medium">Estado</th>
@@ -377,7 +380,7 @@ function WaitlistTable({ users, fmtDate }) {
           </thead>
           <tbody className="divide-y divide-white/5">
             {visible.length === 0 ? (
-              <tr><td colSpan={3} className="px-5 py-8 text-center text-gray-600">Sin leads en la waitlist</td></tr>
+              <tr><td colSpan={3} className="px-5 py-8 text-center text-gray-400">Sin leads en la waitlist</td></tr>
             ) : (
               visible.map((w, i) => (
                 <tr key={i} className="hover:bg-white/5 transition-colors">
@@ -420,7 +423,10 @@ export function AdminDashboardScreen({ session, onNavigate }) {
   const [commEmailTypeFilter, setCommEmailTypeFilter] = useState("all");
   const [commMetrics, setCommMetrics] = useState(null);
   const [commMetricsLoading, setCommMetricsLoading] = useState(false);
-  const [blockedSuspiciousRegistrations, setBlockedSuspiciousRegistrations] = useState(0);
+  // null = no se pudo cargar (se muestra «—» y un aviso, no un 0 que parezca real)
+  const [blockedSuspiciousRegistrations, setBlockedSuspiciousRegistrations] = useState(null);
+  const [securitySummaryFailed, setSecuritySummaryFailed] = useState(false);
+  const [commMetricsError, setCommMetricsError] = useState("");
 
   const fetchStats = useCallback(async () => {
     setLoading(true);
@@ -442,7 +448,8 @@ export function AdminDashboardScreen({ session, onNavigate }) {
   const fetchSecuritySummary = useCallback(async () => {
     const endpoint = buildAdminAnalyticsEndpoint(API_BASE_URL, "security/summary");
     if (!endpoint) {
-      setBlockedSuspiciousRegistrations(0);
+      setBlockedSuspiciousRegistrations(null);
+      setSecuritySummaryFailed(true);
       return;
     }
 
@@ -465,9 +472,11 @@ export function AdminDashboardScreen({ session, onNavigate }) {
       }
 
       setBlockedSuspiciousRegistrations(Number(payload?.data?.blockedSuspiciousRegistrations || 0));
+      setSecuritySummaryFailed(false);
     } catch (fetchError) {
       console.error("[hq-security] summary error:", fetchError);
-      setBlockedSuspiciousRegistrations(0);
+      setBlockedSuspiciousRegistrations(null);
+      setSecuritySummaryFailed(true);
     }
   }, []);
 
@@ -477,7 +486,22 @@ export function AdminDashboardScreen({ session, onNavigate }) {
     }
   }, [fetchSecuritySummary, hqTab]);
 
+  // El texto del destinatario se manda al servidor con una pequeña espera para no
+  // lanzar una petición por tecla.
+  const [debouncedRecipientFilter, setDebouncedRecipientFilter] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedRecipientFilter(commRecipientFilter.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [commRecipientFilter]);
+
+  // Los filtros se aplican en el servidor: así se encuentran también correos
+  // antiguos, no solo los últimos 300 que se descargaban antes.
+  const communicationsRequestRef = useRef(0);
   const fetchCommunicationLogs = useCallback(async () => {
+    // Solo cuenta la respuesta de la última petición: con filtros en el servidor,
+    // una respuesta lenta anterior podría pisar los resultados nuevos.
+    const requestId = ++communicationsRequestRef.current;
+    const isLatest = () => requestId === communicationsRequestRef.current;
     const endpoint = buildAdminAnalyticsEndpoint(API_BASE_URL, "communications");
     if (!endpoint) {
       setCommunicationsError("No se ha configurado la URL del backend para comunicaciones.");
@@ -494,7 +518,12 @@ export function AdminDashboardScreen({ session, onNavigate }) {
         throw new Error("No se pudo obtener la sesión de administrador.");
       }
 
-      const response = await fetch(`${endpoint}?limit=300`, {
+      const query = new URLSearchParams({ limit: String(COMMUNICATIONS_LIMIT) });
+      if (debouncedRecipientFilter) query.set("recipient", debouncedRecipientFilter);
+      if (commModeFilter !== "all") query.set("mode", commModeFilter);
+      if (commEmailTypeFilter !== "all") query.set("email_type", commEmailTypeFilter);
+
+      const response = await fetch(`${endpoint}?${query.toString()}`, {
         method: "GET",
         headers: {
           Accept: "application/json",
@@ -506,41 +535,52 @@ export function AdminDashboardScreen({ session, onNavigate }) {
         throw new Error(String(payload?.error || `Error HTTP ${response.status}`));
       }
 
+      if (!isLatest()) return;
       setCommunicationLogs(Array.isArray(payload?.data?.logs) ? payload.data.logs : []);
     } catch (fetchError) {
+      if (!isLatest()) return;
       setCommunicationsError(String(fetchError?.message || "Error cargando comunicaciones."));
       setCommunicationLogs([]);
     } finally {
-      setCommunicationsLoading(false);
+      if (isLatest()) setCommunicationsLoading(false);
     }
-  }, []);
+  }, [debouncedRecipientFilter, commModeFilter, commEmailTypeFilter]);
 
   const fetchCommMetrics = useCallback(async () => {
     const endpoint = buildAdminAnalyticsEndpoint(API_BASE_URL, "communications/metrics");
     if (!endpoint) return;
     setCommMetricsLoading(true);
+    setCommMetricsError("");
     try {
       const { data: sessionPayload, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !sessionPayload?.session?.access_token) return;
+      if (sessionError || !sessionPayload?.session?.access_token) {
+        throw new Error("No se pudo obtener la sesión de administrador.");
+      }
       const response = await fetch(endpoint, {
         method: "GET",
         headers: { Accept: "application/json", Authorization: `Bearer ${sessionPayload.session.access_token}` }
       });
       const payload = await response.json().catch(() => null);
-      if (response.ok) setCommMetrics(payload?.data || null);
-    } catch {
-      // Non-blocking — widget still functional without metrics
+      if (!response.ok) {
+        throw new Error(String(payload?.error || `Error HTTP ${response.status}`));
+      }
+      setCommMetrics(payload?.data || null);
+    } catch (fetchError) {
+      // No bloquea la tabla de logs, pero se avisa: si no, «—» parece un dato.
+      setCommMetrics(null);
+      setCommMetricsError(`Métricas de envío no disponibles: ${String(fetchError?.message || "error desconocido")}`);
     } finally {
       setCommMetricsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (hqTab === "communications") {
-      fetchCommunicationLogs();
-      fetchCommMetrics();
-    }
-  }, [fetchCommunicationLogs, fetchCommMetrics, hqTab]);
+    if (hqTab === "communications") fetchCommunicationLogs();
+  }, [fetchCommunicationLogs, hqTab]);
+
+  useEffect(() => {
+    if (hqTab === "communications") fetchCommMetrics();
+  }, [fetchCommMetrics, hqTab]);
 
   const fmtDate = (d) => {
     if (!d) return "—";
@@ -558,6 +598,23 @@ export function AdminDashboardScreen({ session, onNavigate }) {
   const activationRate = stats?.total_users
     ? (((stats.active_hosts || 0) / stats.total_users) * 100).toFixed(1)
     : "0.0";
+
+  // Respuestas e invitaciones salen de la misma lista de eventos, para que el
+  // porcentaje compare lo mismo. La RPC devuelve como mucho 1.000 eventos.
+  const responseStats = useMemo(() => {
+    const events = stats?.recent_events || [];
+    const invited = events.reduce((sum, e) => sum + Number(e.total_invited || 0), 0);
+    const answered = events.reduce(
+      (sum, e) => sum + Number(e.confirmed || 0) + Number(e.declined || 0) + Number(e.maybe || 0),
+      0
+    );
+    return {
+      invited,
+      answered,
+      rate: invited > 0 ? ((answered / invited) * 100).toFixed(1) : "0.0",
+      isPartial: Number(stats?.total_events || 0) > events.length,
+    };
+  }, [stats]);
 
   const topHosts = useMemo(() => stats?.top_hosts || [], [stats]);
   const recentEvents = useMemo(() => stats?.recent_events || [], [stats]);
@@ -598,18 +655,6 @@ export function AdminDashboardScreen({ session, onNavigate }) {
     });
   }, [recentEvents, eventContextFilter]);
 
-  const filteredCommunicationLogs = useMemo(() => {
-    return communicationLogs.filter((logRow) => {
-      const recipient = String(logRow?.recipient || "").toLowerCase();
-      const mode = String(logRow?.mode || "").toLowerCase();
-      const emailType = String(logRow?.email_type || "").toUpperCase();
-      const recipientMatches = !commRecipientFilter.trim() || recipient.includes(commRecipientFilter.trim().toLowerCase());
-      const modeMatches = commModeFilter === "all" || mode === commModeFilter;
-      const typeMatches = commEmailTypeFilter === "all" || emailType === commEmailTypeFilter;
-      return recipientMatches && modeMatches && typeMatches;
-    });
-  }, [communicationLogs, commRecipientFilter, commModeFilter, commEmailTypeFilter]);
-
   const [copyFeedback, setCopyFeedback] = useState("");
 
   const handleCopyEmails = useCallback(() => {
@@ -638,7 +683,7 @@ export function AdminDashboardScreen({ session, onNavigate }) {
   }, [waitlistUsers]);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-gray-950 text-white [color-scheme:dark]">
       <Helmet>
         <title>LGA HQ · Admin</title>
         <meta name="robots" content="noindex, nofollow" />
@@ -660,7 +705,7 @@ export function AdminDashboardScreen({ session, onNavigate }) {
             </div>
             <div>
               <h1 className="text-xl font-black tracking-tight">LGA HQ</h1>
-              <p className="text-xs text-gray-500">{"Modo Dios \u00b7 "}{session?.user?.email}</p>
+              <p className="text-xs text-gray-400">{"Modo Dios \u00b7 "}{session?.user?.email}</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -828,15 +873,15 @@ export function AdminDashboardScreen({ session, onNavigate }) {
               <KpiCard
                 label="Red de Contactos"
                 value={stats.total_network_size ?? 0}
-                subtitle={`${stats.total_unique_guests ?? 0} guests con cuenta`}
+                subtitle={`${stats.total_unique_guests ?? 0} emails de invitados únicos`}
                 icon="🕸️"
                 accent="bg-orange-500"
-                tooltip="Total de correos/contactos únicos almacenados en la plataforma, representando el alcance potencial máximo (TAM) de LeGoodAnfitrión."
+                tooltip="Contactos guardados por todos los anfitriones (una misma persona puede estar en varias agendas). Es el alcance potencial máximo de LeGoodAnfitrión."
               />
               <KpiCard
                 label="Registros Sospechosos Bloqueados"
                 value={blockedSuspiciousRegistrations}
-                subtitle="Honeypot"
+                subtitle={securitySummaryFailed ? "No se pudo cargar" : "Honeypot"}
                 icon="🛡️"
                 accent="bg-rose-500"
                 tooltip="Intentos de alta detectados y bloqueados por el campo honeypot."
@@ -910,10 +955,10 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                 r.guest_name || "—",
                 <span className="max-w-[180px] truncate block">{r.event_title}</span>,
                 <RsvpBadge status={r.status} />,
-                r.rsvp_plus_one ? <span className="text-blue-400 text-xs font-bold">+1</span> : <span className="text-gray-600">—</span>,
+                r.rsvp_plus_one ? <span className="text-blue-400 text-xs font-bold">+1</span> : <span className="text-gray-400">—</span>,
                 r.response_note
                   ? <span className="max-w-[150px] truncate block text-gray-400 text-xs italic" title={r.response_note}>{r.response_note}</span>
-                  : <span className="text-gray-600">—</span>,
+                  : <span className="text-gray-400">—</span>,
                 fmtDateTime(r.responded_at),
               ]}
             />
@@ -930,28 +975,28 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                   </h3>
                 </div>
                 {trendingEvents.length === 0 ? (
-                  <div className="px-5 py-8 text-center text-gray-600 text-sm">
+                  <div className="px-5 py-8 text-center text-gray-400 text-sm">
                     Sin RSVPs en los últimos 7 días
                   </div>
                 ) : (
                   <div className="divide-y divide-white/5">
                     {trendingEvents.map((ev, i) => (
                       <div key={i} className="px-5 py-3 flex items-center gap-3 hover:bg-white/5 transition-colors">
-                        <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black ${
+                        <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
                           i === 0 ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" :
                           i === 1 ? "bg-gray-400/20 text-gray-300 border border-gray-400/30" :
                           i === 2 ? "bg-orange-600/20 text-orange-400 border border-orange-600/30" :
-                          "bg-white/5 text-gray-500 border border-white/10"
+                          "bg-white/5 text-gray-400 border border-white/10"
                         }`}>
                           {i + 1}
                         </span>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-white truncate">{ev.title}</p>
-                          <p className="text-[11px] text-gray-500">{ev.host_name}</p>
+                          <p className="text-[11px] text-gray-400">{ev.host_name}</p>
                         </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0">
                           <span className="text-lg font-black text-emerald-400 tabular-nums">{ev.rsvps_7d}</span>
-                          <span className="text-[10px] text-gray-500 uppercase">RSVPs</span>
+                          <span className="text-[10px] text-gray-400 uppercase">RSVPs</span>
                         </div>
                       </div>
                     ))}
@@ -988,9 +1033,11 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                   />
                   <HealthBadge
                     label="Tasa de respuesta"
-                    count={stats.total_rsvps ?? 0}
+                    count={responseStats.answered}
                     isInfo
-                    okText={`${stats.total_rsvps ?? 0} respuestas de ${(stats.recent_events || []).reduce((s, e) => s + (e.total_invited || 0), 0)} invitaciones`}
+                    okText={responseStats.invited > 0
+                      ? `${responseStats.rate}% · ${responseStats.answered} de ${responseStats.invited} invitaciones${responseStats.isPartial ? ` (últimos ${recentEvents.length} eventos)` : ""}`
+                      : "Aún no hay invitaciones"}
                   />
                 </div>
               </div>
@@ -1003,7 +1050,7 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                   <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400">
                     Lista de Espera (Waitlist)
                   </h3>
-                  <span className="text-[10px] text-gray-600 tabular-nums">{waitlistUsers.length} registros</span>
+                  <span className="text-[10px] text-gray-400 tabular-nums">{waitlistUsers.length} registros</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {copyFeedback && (
@@ -1056,7 +1103,7 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                 value={commMetricsLoading ? "…" : (commMetrics?.totalDelivered ?? "—")}
                 icon="✅"
                 accent="bg-emerald-500"
-                tooltip="Confirmados como entregados por Resend vía webhook."
+                tooltip="Confirmados por Resend vía webhook. Incluye los abiertos y clicados, que también llegaron al buzón."
               />
               <KpiCard
                 label="Bounces"
@@ -1069,10 +1116,10 @@ export function AdminDashboardScreen({ session, onNavigate }) {
               <KpiCard
                 label="Tasa entrega"
                 value={commMetricsLoading ? "…" : (commMetrics?.deliveryRate != null ? `${commMetrics.deliveryRate}%` : "—")}
-                subtitle="sobre enviados confirmados"
+                subtitle={commMetrics?.trackedSent != null ? `sobre ${commMetrics.trackedSent} envíos con seguimiento` : "sobre envíos con seguimiento"}
                 icon="📊"
                 accent="bg-purple-500"
-                tooltip="Porcentaje de emails enviados que Resend confirmó como entregados."
+                tooltip="Entregados sobre los envíos que tienen seguimiento de Resend (los anteriores a los webhooks no cuentan)."
               />
             </div>
 
@@ -1083,8 +1130,9 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                   type="text"
                   value={commRecipientFilter}
                   onChange={(event) => setCommRecipientFilter(event.target.value)}
-                  placeholder="Filtrar por destinatario..."
-                  className="w-full sm:w-60 rounded-lg border border-white/10 bg-gray-900/60 px-3 py-2 text-sm text-gray-200 placeholder:text-gray-500 focus:border-blue-400/60 focus:outline-none"
+                  placeholder="Buscar destinatario..."
+                  aria-label="Buscar por destinatario"
+                  className="w-full sm:w-60 rounded-lg border border-white/10 bg-gray-900/60 px-3 py-2 text-sm text-gray-200 placeholder:text-gray-400 focus:border-blue-400/60 focus:outline-none"
                 />
                 <select
                   value={commModeFilter}
@@ -1107,6 +1155,7 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                   <option value="COHOST_INVITE">Co-host</option>
                   <option value="BROADCAST">Broadcast</option>
                   <option value="GALLERY_NOTIFICATION">Galería</option>
+                  <option value="SYSTEM">Sistema</option>
                 </select>
               </div>
               <button
@@ -1119,6 +1168,12 @@ export function AdminDashboardScreen({ session, onNavigate }) {
               </button>
             </div>
 
+            {commMetricsError ? (
+              <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 px-4 py-3 text-sm text-amber-300">
+                {commMetricsError}
+              </div>
+            ) : null}
+
             {communicationsError ? (
               <div className="rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-400">
                 {communicationsError}
@@ -1128,7 +1183,8 @@ export function AdminDashboardScreen({ session, onNavigate }) {
             <PaginatedTable
               title="Comunicaciones Email"
               headers={["Fecha", "Destinatario", "Tipo", "Modo", "Envío", "Entrega", "Error"]}
-              allRows={filteredCommunicationLogs}
+              allRows={communicationLogs}
+              resetKey={`${debouncedRecipientFilter}|${commModeFilter}|${commEmailTypeFilter}`}
               emptyMsg={communicationsLoading ? "Cargando logs..." : "No hay comunicaciones para estos filtros"}
               renderRow={(logRow) => [
                 logRow?.created_at
@@ -1141,14 +1197,14 @@ export function AdminDashboardScreen({ session, onNavigate }) {
                 <ResendStatusBadge status={logRow?.resend_status} />,
                 logRow?.error_details
                   ? <span className="max-w-[220px] truncate block text-xs text-red-300" title={String(logRow.error_details)}>{String(logRow.error_details)}</span>
-                  : <span className="text-gray-600">—</span>
+                  : <span className="text-gray-400">—</span>
               ]}
             />
           </div>
         )}
 
         {/* Footer */}
-        <footer className="text-center text-xs text-gray-700 py-4">
+        <footer className="text-center text-xs text-gray-400 py-4">
           LGA HQ · Datos en tiempo real · Solo founders
         </footer>
       </div>

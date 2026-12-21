@@ -27,6 +27,9 @@ const VALID_EMAIL_TYPES = new Set([
   "SYSTEM"
 ]);
 
+const METRICS_PAGE_SIZE = 1000;
+const DELIVERED_STATUSES = new Set(["delivered", "opened", "clicked", "complained"]);
+
 function normalizeEmailType(value) {
   const normalized = toSafeString(value).toUpperCase();
   return VALID_EMAIL_TYPES.has(normalized) ? normalized : "";
@@ -124,7 +127,9 @@ router.get("/communications", requireAdmin, async (req, res) => {
       .limit(limit);
 
     if (recipientFilter) {
-      query = query.ilike("recipient", `%${recipientFilter}%`);
+      // % y _ son comodines en ILIKE: se escapan para buscar el texto tal cual.
+      const escapedRecipient = recipientFilter.replace(/[\\%_]/g, (char) => `\\${char}`);
+      query = query.ilike("recipient", `%${escapedRecipient}%`);
     }
     if (modeFilter) {
       query = query.eq("mode", modeFilter);
@@ -162,23 +167,43 @@ router.get("/communications/metrics", requireAdmin, async (_req, res) => {
   try {
     const supabase = getSupabaseAdminClient();
 
-    // Totales globales
-    const { data: totals, error: totalsError } = await supabase
-      .from("communication_logs")
-      .select("status, resend_status, email_type");
+    // Supabase corta cada consulta (1.000 filas por defecto, configurable): se lee
+    // por páginas hasta recibir una vacía, avanzando por las filas que llegan de
+    // verdad, para que los totales no se queden cortos sea cual sea el límite.
+    const rows = [];
+    for (;;) {
+      const from = rows.length;
+      const { data: page, error: pageError } = await supabase
+        .from("communication_logs")
+        .select("status, resend_status, email_type, created_at, message_id")
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, from + METRICS_PAGE_SIZE - 1);
+      if (pageError) throw pageError;
+      const safePage = Array.isArray(page) ? page : [];
+      if (safePage.length === 0) break;
+      rows.push(...safePage);
+    }
 
-    if (totalsError) throw totalsError;
+    const since30dMs = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const isLast30d = (row) => new Date(row.created_at).getTime() >= since30dMs;
+    // Abierto, clicado o queja implican que el correo llegó al buzón.
+    const isDelivered = (row) => DELIVERED_STATUSES.has(row.resend_status);
 
-    const rows = Array.isArray(totals) ? totals : [];
     const total = rows.length;
     const totalSent = rows.filter((r) => r.status === "sent").length;
     const totalFailed = rows.filter((r) => r.status === "failed").length;
-    const totalDelivered = rows.filter((r) => r.resend_status === "delivered").length;
+    const totalDelivered = rows.filter(isDelivered).length;
     const totalBounced = rows.filter((r) => r.resend_status === "bounced").length;
     const totalComplained = rows.filter((r) => r.resend_status === "complained").length;
-    const deliveryRate = totalSent > 0
-      ? Number(((totalDelivered / totalSent) * 100).toFixed(1))
+    // Solo los envíos con message_id pueden recibir webhooks de Resend: los
+    // anteriores a la migración 059 no tienen seguimiento y hundían la tasa.
+    const trackedSent = rows.filter((r) => r.status === "sent" && toSafeString(r.message_id)).length;
+    const deliveryRate = trackedSent > 0
+      ? Number(((totalDelivered / trackedSent) * 100).toFixed(1))
       : null;
+    const sent30d = rows.filter((r) => r.status === "sent" && isLast30d(r)).length;
+    const bounced30d = rows.filter((r) => r.resend_status === "bounced" && isLast30d(r)).length;
 
     // Desglose por email_type
     const byType = {};
@@ -190,41 +215,23 @@ router.get("/communications/metrics", requireAdmin, async (_req, res) => {
       byType[t].total++;
       if (row.status === "sent") byType[t].sent++;
       if (row.status === "failed") byType[t].failed++;
-      if (row.resend_status === "delivered") byType[t].delivered++;
+      if (isDelivered(row)) byType[t].delivered++;
       if (row.resend_status === "bounced") byType[t].bounced++;
     }
-
-    // Últimos 30 días
-    const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const last30d = rows.filter((r) => {
-      // created_at no está en la query directa, lo filtramos en la siguiente query
-      return true;
-    });
-
-    const { count: sent30d } = await supabase
-      .from("communication_logs")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "sent")
-      .gte("created_at", since30d);
-
-    const { count: bounced30d } = await supabase
-      .from("communication_logs")
-      .select("id", { count: "exact", head: true })
-      .eq("resend_status", "bounced")
-      .gte("created_at", since30d);
 
     return res.json({
       ok: true,
       data: {
         total,
         totalSent,
+        trackedSent,
         totalFailed,
         totalDelivered,
         totalBounced,
         totalComplained,
         deliveryRate,
-        sent30d: Number(sent30d || 0),
-        bounced30d: Number(bounced30d || 0),
+        sent30d,
+        bounced30d,
         byType
       }
     });

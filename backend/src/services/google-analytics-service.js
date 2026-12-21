@@ -141,6 +141,8 @@ export async function getTrafficOverview(startDate, endDate) {
     dateRanges: [{ startDate: range.startDate, endDate: range.endDate }],
     dimensions: [{ name: "sessionDefaultChannelGroup" }],
     metrics: METRIC_NAMES.map((name) => ({ name })),
+    // Totales deduplicados por GA4: activeUsers no es sumable entre canales.
+    metricAggregations: ["TOTAL"],
     orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
     keepEmptyRows: false
   };

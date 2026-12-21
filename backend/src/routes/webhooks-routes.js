@@ -12,6 +12,22 @@ const RESEND_STATUS_MAP = {
   "email.opened": "opened"
 };
 
+// Orden del ciclo de vida: solo se avanza, nunca se retrocede. Queja y rebote
+// pesan más que la interacción porque son lo que hay que vigilar.
+const RESEND_STATUS_RANK = {
+  delivered: 1,
+  opened: 2,
+  clicked: 3,
+  complained: 4,
+  bounced: 5
+};
+
+function shouldReplaceResendStatus(currentStatus, nextStatus) {
+  const currentRank = RESEND_STATUS_RANK[currentStatus] || 0;
+  const nextRank = RESEND_STATUS_RANK[nextStatus] || 0;
+  return nextRank >= currentRank;
+}
+
 // Max age for webhook events: 5 minutes (prevents replay attacks)
 const MAX_WEBHOOK_AGE_SECONDS = 300;
 
@@ -155,6 +171,14 @@ router.post(
       }
 
       const logId = rows[0].id;
+      const currentStatus = toSafeString(rows[0].resend_status);
+
+      // Resend no garantiza el orden y manda varios eventos por correo. Sin esta
+      // regla, un "opened" pisaba al "delivered" (o un "delivered" tardío
+      // rebajaba un "clicked") y el panel contaba menos entregas de las reales.
+      if (!shouldReplaceResendStatus(currentStatus, resendStatus)) {
+        return res.json({ ok: true, processed: false, reason: "status_not_advanced", logId, currentStatus });
+      }
 
       const { error: updateError } = await supabase
         .from("communication_logs")

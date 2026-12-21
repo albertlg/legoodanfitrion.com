@@ -78,8 +78,13 @@ function formatSeoPageLabel(rawPage, siteUrl) {
   }
 }
 
+// Fecha local (YYYY-MM-DD). toISOString() pasa a UTC y, en Madrid, la medianoche
+// del día 1 se convertía en el último día del mes anterior.
 function formatIsoDate(value) {
-  return value.toISOString().slice(0, 10);
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, "0");
+  const day = String(value.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function getPresetRange(preset) {
@@ -102,14 +107,14 @@ function getPresetRange(preset) {
 
 function AnalyticsKpiCard({ label, value, helper }) {
   return (
-    <article className="bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-800/50 rounded-2xl px-4 py-4 shadow-sm">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+    <article className="bg-indigo-500/10 border border-indigo-400/20 rounded-2xl px-4 py-4 shadow-sm">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-black text-gray-900 dark:text-white tabular-nums">
+      <p className="mt-1 text-2xl font-black text-white tabular-nums">
         {formatNumber(value)}
       </p>
-      {helper ? <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{helper}</p> : null}
+      {helper ? <p className="mt-1 text-xs text-gray-400">{helper}</p> : null}
     </article>
   );
 }
@@ -118,12 +123,13 @@ function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) {
     return null;
   }
+  const row = payload[0]?.payload;
   return (
     <div className="rounded-xl bg-gray-900/95 border border-white/10 px-3 py-2 shadow-xl">
       <p className="text-[10px] text-gray-400">{label}</p>
-      <p className="text-xs text-blue-200">Sesiones: {formatNumber(payload[0]?.value)}</p>
-      <p className="text-xs text-indigo-200">Usuarios: {formatNumber(payload[1]?.value)}</p>
-      <p className="text-xs text-purple-200">Vistas: {formatNumber(payload[2]?.value)}</p>
+      <p className="text-xs text-blue-200">Sesiones: {formatNumber(row?.sessions)}</p>
+      <p className="text-xs text-indigo-200">Usuarios: {formatNumber(row?.activeUsers)}</p>
+      <p className="text-xs text-purple-200">Vistas: {formatNumber(row?.screenPageViews)}</p>
     </div>
   );
 }
@@ -254,6 +260,9 @@ export function AdminAnalyticsWidget() {
       .sort((a, b) => b.sessions - a.sessions);
   }, [gaData]);
 
+  // Los totales salen de GA4 (metricAggregations TOTAL): los usuarios no se
+  // pueden sumar por canal porque una persona puede llegar por varios. La suma
+  // por canal solo queda como reserva para backends que aún no envían totales.
   const totals = useMemo(() => {
     const sumFromChannels = channels.reduce(
       (acc, channelItem) => {
@@ -265,15 +274,17 @@ export function AdminAnalyticsWidget() {
       { activeUsers: 0, sessions: 0, screenPageViews: 0 }
     );
 
-    if (channels.length > 0) {
-      return sumFromChannels;
-    }
-
-    return {
+    const reported = {
       activeUsers: toNumber(gaData?.totals?.activeUsers),
       sessions: toNumber(gaData?.totals?.sessions),
       screenPageViews: toNumber(gaData?.totals?.screenPageViews)
     };
+    const hasReportedTotals = reported.sessions > 0 || reported.activeUsers > 0;
+
+    if (hasReportedTotals || channels.length === 0) {
+      return { ...reported, usersAreEstimated: false };
+    }
+    return { ...sumFromChannels, usersAreEstimated: true };
   }, [channels, gaData]);
 
   const seoQueries = useMemo(() => {
@@ -307,7 +318,7 @@ export function AdminAnalyticsWidget() {
           <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400">
             Tráfico + SEO (GA4 & Search Console)
           </h3>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-gray-400">
             {startDate && endDate ? `${startDate} → ${endDate}` : "Último periodo disponible"}
           </p>
         </div>
@@ -366,7 +377,7 @@ export function AdminAnalyticsWidget() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-24 rounded-2xl border border-indigo-200/30 dark:border-indigo-800/50 bg-indigo-50/30 dark:bg-indigo-900/10 animate-pulse"
+                className="h-24 rounded-2xl border border-indigo-400/20 bg-indigo-500/10 animate-pulse"
               />
             ))}
           </div>
@@ -375,14 +386,18 @@ export function AdminAnalyticsWidget() {
         {!loading ? (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <AnalyticsKpiCard label="Usuarios activos" value={totals.activeUsers} />
+              <AnalyticsKpiCard
+                label="Usuarios activos"
+                value={totals.activeUsers}
+                helper={totals.usersAreEstimated ? "Suma por canal: puede contar dos veces a una persona" : undefined}
+              />
               <AnalyticsKpiCard label="Sesiones" value={totals.sessions} />
               <AnalyticsKpiCard label="Vistas de página" value={totals.screenPageViews} />
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
               <div className="xl:col-span-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
                   Sesiones por canal de adquisición
                 </p>
                 <div className="h-[280px]">
@@ -408,10 +423,9 @@ export function AdminAnalyticsWidget() {
                         tickLine={false}
                         allowDecimals={false}
                       />
-                      <RechartsTooltip content={<ChartTooltip />} />
+                      <RechartsTooltip content={<ChartTooltip />} cursor={{ fill: "rgba(255,255,255,0.05)" }} />
+                      {/* Solo sesiones: con vistas en la misma escala, las demás barras no se veían. */}
                       <Bar dataKey="sessions" fill="#60a5fa" radius={[8, 8, 0, 0]} />
-                      <Bar dataKey="activeUsers" fill="#818cf8" radius={[8, 8, 0, 0]} />
-                      <Bar dataKey="screenPageViews" fill="#c084fc" radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -419,14 +433,14 @@ export function AdminAnalyticsWidget() {
 
               <div className="xl:col-span-2 rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
                 <div className="px-4 py-3 border-b border-white/10">
-                  <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     Desglose por canal
                   </p>
                 </div>
                 <div className="max-h-[320px] overflow-y-auto">
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-gray-900/95">
-                      <tr className="text-left text-[11px] uppercase tracking-wider text-gray-500">
+                      <tr className="text-left text-[11px] uppercase tracking-wider text-gray-400">
                         <th className="px-4 py-2 font-semibold">Canal</th>
                         <th className="px-4 py-2 font-semibold text-right">Sesiones</th>
                         <th className="px-4 py-2 font-semibold text-right">Usuarios</th>
@@ -435,7 +449,7 @@ export function AdminAnalyticsWidget() {
                     <tbody className="divide-y divide-white/5">
                       {channels.length === 0 ? (
                         <tr>
-                          <td colSpan={3} className="px-4 py-6 text-center text-gray-500">
+                          <td colSpan={3} className="px-4 py-6 text-center text-gray-400">
                             Sin datos de canales para este periodo.
                           </td>
                         </tr>
@@ -460,7 +474,7 @@ export function AdminAnalyticsWidget() {
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
               <div className="px-4 py-3 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
                   Rendimiento SEO
                 </p>
                 <div className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-black/20 p-1 self-start">
@@ -491,7 +505,7 @@ export function AdminAnalyticsWidget() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-[11px] uppercase tracking-wider text-gray-500">
+                    <tr className="text-left text-[11px] uppercase tracking-wider text-gray-400">
                       <th className="px-4 py-2 font-semibold">
                         {seoTab === "pages" ? "URL" : "Palabra clave"}
                       </th>
@@ -504,7 +518,7 @@ export function AdminAnalyticsWidget() {
                   <tbody className="divide-y divide-white/5">
                     {seoRows.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-4 py-6 text-center text-gray-500">
+                        <td colSpan={5} className="px-4 py-6 text-center text-gray-400">
                           Sin datos SEO para este periodo.
                         </td>
                       </tr>
@@ -539,7 +553,7 @@ export function AdminAnalyticsWidget() {
               </div>
             </div>
 
-            <p className="text-[11px] text-gray-600">
+            <p className="text-[11px] text-gray-400">
               Última actualización GA4: {formatDateTime(gaData?.generatedAt)} ·
               {" "}SEO: {formatDateTime(seoData?.generatedAt)}
             </p>

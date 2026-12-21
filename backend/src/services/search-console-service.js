@@ -122,6 +122,15 @@ function mapPageRows(rows) {
   }));
 }
 
+// La API de Search Console no deja elegir el orden: con pocos clics, las filas que
+// devuelve dentro de rowLimit salen casi en orden alfabético y se pierden las de
+// más impresiones. Se pide una muestra mayor y se ordena aquí.
+const GSC_FETCH_ROW_LIMIT = 1000;
+
+function byClicksThenImpressions(a, b) {
+  return b.clicks - a.clicks || b.impressions - a.impressions;
+}
+
 export async function getTopQueries(startDate, endDate) {
   const siteUrl = getSiteUrl();
   const range = resolveDateRange(startDate, endDate);
@@ -138,7 +147,7 @@ export async function getTopQueries(startDate, endDate) {
   const requestBodyBase = {
     startDate: range.startDate,
     endDate: range.endDate,
-    rowLimit
+    rowLimit: GSC_FETCH_ROW_LIMIT
   };
   const [queryResponse, pageResponse] = await Promise.all([
     withTimeout(
@@ -166,8 +175,8 @@ export async function getTopQueries(startDate, endDate) {
   return {
     period: range,
     siteUrl,
-    queries: mapQueryRows(queryResponse?.data?.rows),
-    pages: mapPageRows(pageResponse?.data?.rows),
+    queries: mapQueryRows(queryResponse?.data?.rows).sort(byClicksThenImpressions).slice(0, rowLimit),
+    pages: mapPageRows(pageResponse?.data?.rows).sort(byClicksThenImpressions).slice(0, rowLimit),
     generatedAt: new Date().toISOString()
   };
 }
