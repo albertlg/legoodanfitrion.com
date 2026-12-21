@@ -428,20 +428,35 @@ export function AdminDashboardScreen({ session, onNavigate }) {
   const [securitySummaryFailed, setSecuritySummaryFailed] = useState(false);
   const [commMetricsError, setCommMetricsError] = useState("");
 
+  // Por defecto las cifras no cuentan la demo ni las cuentas de admin (069).
+  const [includeInternal, setIncludeInternal] = useState(false);
+  // "v2" = get_admin_dashboard_stats_v2 (069); "legacy" = la de 052, mientras
+  // la migración no esté aplicada.
+  const [statsSource, setStatsSource] = useState("v2");
+
   const fetchStats = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const { data, error: rpcError } = await supabase.rpc("get_admin_dashboard_stats");
-      if (rpcError) throw rpcError;
-      setStats(data);
+      const v2 = await supabase.rpc("get_admin_dashboard_stats_v2", { p_include_internal: includeInternal });
+      // PGRST202: la función no existe todavía en la base de datos.
+      if (v2.error?.code === "PGRST202") {
+        const legacy = await supabase.rpc("get_admin_dashboard_stats");
+        if (legacy.error) throw legacy.error;
+        setStatsSource("legacy");
+        setStats(legacy.data);
+        return;
+      }
+      if (v2.error) throw v2.error;
+      setStatsSource("v2");
+      setStats(v2.data);
     } catch (err) {
       console.error("Admin dashboard RPC error:", err);
       setError(err.message || "Error al cargar estadísticas");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [includeInternal]);
 
   useEffect(() => { fetchStats(); }, [fetchStats]);
 
@@ -591,8 +606,12 @@ export function AdminDashboardScreen({ session, onNavigate }) {
     return new Date(d).toLocaleString("es-ES", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
   };
 
-  const plgRate = stats?.total_unique_guests
-    ? ((stats.plg_conversions / stats.total_unique_guests) * 100).toFixed(1)
+  // Con 069, el denominador son los invitados que confirmaron sin tener cuenta;
+  // con la función antigua, los emails de invitados únicos.
+  const hasRealPlg = stats?.plg_eligible != null;
+  const plgDenominator = hasRealPlg ? Number(stats.plg_eligible) : Number(stats?.total_unique_guests || 0);
+  const plgRate = plgDenominator
+    ? ((Number(stats.plg_conversions || 0) / plgDenominator) * 100).toFixed(1)
     : "0.0";
 
   const activationRate = stats?.total_users
@@ -753,6 +772,37 @@ export function AdminDashboardScreen({ session, onNavigate }) {
           </button>
         </div>
 
+        {hqTab === "overview" && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+            {statsSource === "v2" ? (
+              <>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={includeInternal}
+                  onClick={() => setIncludeInternal((value) => !value)}
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 text-sm text-gray-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <span className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full transition-colors ${includeInternal ? "bg-blue-500" : "bg-white/15"}`}>
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${includeInternal ? "translate-x-4" : "translate-x-0.5"}`} />
+                  </span>
+                  Incluir cuentas internas
+                </button>
+                <span className="text-xs text-gray-400">
+                  {includeInternal
+                    ? "Cifras completas, con la demo y las cuentas de admin."
+                    : `Sin ${stats?.excluded_accounts ?? "las"} cuentas internas (demo y admins).`}
+                </span>
+              </>
+            ) : (
+              <span className="text-xs text-amber-300">
+                Migración 069 pendiente: las cifras incluyen la demo y las cuentas de admin, y la conversión PLG usa el cálculo antiguo.
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Error */}
         {error && (
           <div className="rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-400">
@@ -801,7 +851,9 @@ export function AdminDashboardScreen({ session, onNavigate }) {
               <KpiCard
                 label="PLG Conversión"
                 value={`${plgRate}%`}
-                subtitle={`${stats.plg_conversions} de ${stats.total_unique_guests} invitados`}
+                subtitle={hasRealPlg
+                  ? `${stats.plg_conversions} de ${plgDenominator} que confirmaron sin cuenta`
+                  : `${stats.plg_conversions} de ${plgDenominator} invitados (cálculo antiguo)`}
                 icon="🚀"
                 accent="bg-amber-500"
                 tooltip="Porcentaje de invitados que, tras confirmar asistencia, se crearon su propia cuenta."
