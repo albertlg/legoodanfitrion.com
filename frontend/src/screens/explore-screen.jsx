@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Icon } from "../components/icons";
 import { SEO } from "../components/seo";
 import { GlobalFooter } from "../components/global-footer";
 import { PublicPageHeader } from "../components/public-page-header";
 import { signInDemoUser } from "../lib/demo-auth";
 import { loadSupabase } from "../lib/supabase-loader";
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+const CAPTCHA_TIMEOUT_MS = 30000;
+// Se carga solo al pulsar una tarjeta: la página pública no descarga el script
+// de Cloudflare al abrirse ni lo pinta en el prerender.
+const Turnstile = lazy(() =>
+    import("@marsidev/react-turnstile").then((module) => ({ default: module.Turnstile }))
+);
 
 const SHOWCASE_EVENTS = [
     {
@@ -57,14 +65,54 @@ const SHOWCASE_EVENTS = [
 export function ExploreScreen({ language, setLanguage, themeMode, setThemeMode, t, onNavigate }) {
     const [loadingCardId, setLoadingCardId] = useState(null);
     const [errorCardId, setErrorCardId] = useState(null);
+    const [captchaMounted, setCaptchaMounted] = useState(false);
+    const turnstileRef = useRef(null);
+    const captchaContainerRef = useRef(null);
+    const pendingCaptchaRef = useRef(null);
+
+    // Pide un token nuevo a Turnstile (de un solo uso) y espera a que llegue.
+    function requestCaptchaToken() {
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                pendingCaptchaRef.current = null;
+                reject(new Error("captcha timeout"));
+            }, CAPTCHA_TIMEOUT_MS);
+            pendingCaptchaRef.current = {
+                resolve: (token) => { clearTimeout(timer); resolve(token); },
+                reject: (error) => { clearTimeout(timer); reject(error); },
+            };
+            if (!captchaMounted) {
+                setCaptchaMounted(true);
+            } else {
+                turnstileRef.current?.reset();
+            }
+        });
+    }
+
+    function settleCaptcha(kind, value) {
+        const pending = pendingCaptchaRef.current;
+        pendingCaptchaRef.current = null;
+        if (pending) pending[kind](value);
+    }
 
     async function handleExploreEvent(eventId) {
         if (loadingCardId) return;
         setLoadingCardId(eventId);
         setErrorCardId(null);
 
+        let captchaToken = "";
+        if (TURNSTILE_SITE_KEY) {
+            try {
+                captchaToken = await requestCaptchaToken();
+            } catch {
+                setLoadingCardId(null);
+                setErrorCardId(eventId);
+                return;
+            }
+        }
+
         const supabase = await loadSupabase().catch(() => null);
-        const { error } = await signInDemoUser(supabase);
+        const { error } = await signInDemoUser(supabase, captchaToken);
         if (error) {
             setLoadingCardId(null);
             setErrorCardId(eventId);
@@ -115,6 +163,26 @@ export function ExploreScreen({ language, setLanguage, themeMode, setThemeMode, 
                         {t("explore_hero_subtitle")}
                     </p>
                 </section>
+
+                {captchaMounted ? (
+                    <Suspense fallback={null}>
+                        <div ref={captchaContainerRef} className="flex justify-center mb-6 scroll-mt-28">
+                            <Turnstile
+                                ref={turnstileRef}
+                                siteKey={TURNSTILE_SITE_KEY}
+                                options={{ theme: "auto", appearance: "interaction-only", size: "flexible" }}
+                                onSuccess={(token) => settleCaptcha("resolve", token)}
+                                onError={() => settleCaptcha("reject", new Error("captcha error"))}
+                                onExpire={() => turnstileRef.current?.reset()}
+                                // Si Cloudflare pide interacción (casilla), el widget puede quedar
+                                // fuera de pantalla en móvil: lo traemos a la vista.
+                                onBeforeInteractive={() =>
+                                    captchaContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+                                }
+                            />
+                        </div>
+                    </Suspense>
+                ) : null}
 
                 {/* Bento cards */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">

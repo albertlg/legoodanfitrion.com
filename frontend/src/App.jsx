@@ -100,6 +100,10 @@ function normalizeAuthErrorMessage(error, t) {
   if (!normalized) {
     return t("auth_error_generic");
   }
+  // Supabase Auth rechaza el token de Turnstile (caducado, ya usado o ausente).
+  if (error?.code === "captcha_failed" || normalized.includes("captcha")) {
+    return t("auth_error_bot_detected");
+  }
   if (normalized.includes("anonymous sign-ins are disabled")) {
     return t("auth_error_anonymous_disabled");
   }
@@ -580,18 +584,12 @@ function App({ initialLocales = {} }) {
     return () => window.clearTimeout(timer);
   }, [supabase, language, themeMode, session?.user?.id, themeColumnSupported, profilePrefsHydrated, isUrlLanguageRoute]);
 
-  const validateTurnstile = async (token) => {
-    if (!token) return true;
-    try {
-      const { data, error } = await supabase.functions.invoke("validate-turnstile", {
-        body: { token },
-      });
-      if (error) return false;
-      return data?.success === true;
-    } catch {
-      return false;
-    }
-  };
+  // El token de Turnstile se envía a Supabase Auth (captchaToken), que lo valida
+  // en el servidor cuando la protección CAPTCHA está activa en el proyecto. Antes
+  // se validaba aparte con la función validate-turnstile, pero esa comprobación
+  // solo ocurría en el navegador y se podía saltar llamando directamente a Auth.
+  // Ojo: el token es de un solo uso, así que no se puede validar dos veces.
+  const captchaOptions = (turnstileToken) => (turnstileToken ? { captchaToken: turnstileToken } : {});
 
   const handleSignIn = async (turnstileToken) => {
     if (!supabase) {
@@ -599,13 +597,6 @@ function App({ initialLocales = {} }) {
     }
     setAuthError("");
     setAccountMessage("");
-    if (turnstileToken) {
-      const valid = await validateTurnstile(turnstileToken);
-      if (!valid) {
-        setAuthError(t("auth_error_bot_detected"));
-        return;
-      }
-    }
     const email = loginEmail.trim();
     if (!email) {
       setAuthError(t("auth_error_email_required"));
@@ -618,7 +609,8 @@ function App({ initialLocales = {} }) {
     setIsSigningIn(true);
     const { error } = await supabase.auth.signInWithPassword({
       email,
-      password: loginPassword
+      password: loginPassword,
+      options: captchaOptions(turnstileToken)
     });
     setIsSigningIn(false);
     if (error) {
@@ -635,13 +627,6 @@ function App({ initialLocales = {} }) {
     }
     setAuthError("");
     setAccountMessage("");
-    if (turnstileToken) {
-      const valid = await validateTurnstile(turnstileToken);
-      if (!valid) {
-        setAuthError(t("auth_error_bot_detected"));
-        return;
-      }
-    }
     const email = loginEmail.trim();
     if (!email) {
       setAuthError(t("auth_error_email_required"));
@@ -673,7 +658,7 @@ function App({ initialLocales = {} }) {
     const { error } = await supabase.auth.signUp({
       email,
       password: loginPassword,
-      options: { data: signupMetadata }
+      options: { data: signupMetadata, ...captchaOptions(turnstileToken) }
     });
     setIsSigningUp(false);
     if (error) {
@@ -690,7 +675,7 @@ function App({ initialLocales = {} }) {
     setAccountMessage(t("account_created"));
   };
 
-  const handleForgotPassword = async () => {
+  const handleForgotPassword = async (turnstileToken) => {
     if (!supabase) {
       return;
     }
@@ -704,7 +689,8 @@ function App({ initialLocales = {} }) {
     setIsSendingPasswordReset(true);
     const redirectTo = getAuthRedirectUrl("/login");
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo
+      redirectTo,
+      ...captchaOptions(turnstileToken)
     });
     setIsSendingPasswordReset(false);
     if (error) {

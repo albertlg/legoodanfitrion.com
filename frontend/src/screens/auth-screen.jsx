@@ -45,18 +45,23 @@ function AuthScreen({
   const [plgIntent, setPlgIntent] = useState("");
   const [plgName, setPlgName] = useState("");
 
-  // Turnstile anti-bot
+  // Turnstile anti-bot. El token lo valida Supabase Auth en el servidor y es de
+  // un solo uso: cada acción (entrar, registrarse, recuperar contraseña) gasta
+  // el suyo y el widget se reinicia para la siguiente.
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
   const turnstileRef = useRef(null);
+  const needsCaptcha = Boolean(TURNSTILE_SITE_KEY) && !turnstileToken;
 
-  // Resetea el widget Turnstile cada vez que hay un error de auth,
-  // forzando al usuario (o bot) a obtener un token nuevo.
-  useEffect(() => {
-    if (authError && turnstileRef.current) {
-      turnstileRef.current.reset();
+  const runWithCaptcha = (action) => {
+    if (needsCaptcha) return;
+    const token = turnstileToken;
+    action(token);
+    if (TURNSTILE_SITE_KEY) {
       setTurnstileToken("");
+      turnstileRef.current?.reset();
     }
-  }, [authError]);
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -180,12 +185,7 @@ function AuthScreen({
             className="flex flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (TURNSTILE_SITE_KEY && !turnstileToken) return;
-              if (plgIntent) {
-                onSignUp(turnstileToken);
-              } else {
-                onSignIn(turnstileToken);
-              }
+              runWithCaptcha(plgIntent ? onSignUp : onSignIn);
             }}
             noValidate
           >
@@ -250,8 +250,8 @@ function AuthScreen({
               <button
                 className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                 type="button"
-                onClick={onForgotPassword}
-                disabled={isSigningIn || isSigningUp || isSigningInWithGoogle || isSendingPasswordReset}
+                onClick={() => runWithCaptcha(onForgotPassword)}
+                disabled={isSigningIn || isSigningUp || isSigningInWithGoogle || isSendingPasswordReset || needsCaptcha}
               >
                 {isSendingPasswordReset ? t("auth_sending_reset_password") : t("auth_forgot_password")}
               </button>
@@ -261,7 +261,7 @@ function AuthScreen({
             <button
               className={`w-full py-3.5 text-white font-bold rounded-xl shadow-md hover:scale-[1.02] transition-transform flex justify-center items-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed ${plgIntent ? 'bg-blue-600 hover:bg-blue-500' : 'bg-gray-900 dark:bg-white dark:text-gray-900'}`}
               type="submit"
-              disabled={isSigningIn || isSigningUp || isSigningInWithGoogle || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
+              disabled={isSigningIn || isSigningUp || isSigningInWithGoogle || needsCaptcha}
             >
               {plgIntent
                 ? (isSigningUp ? t("signing_up") : t("auth_plg_create_account_btn"))
@@ -274,11 +274,22 @@ function AuthScreen({
                   ref={turnstileRef}
                   siteKey={TURNSTILE_SITE_KEY}
                   options={{ theme: "auto", appearance: "interaction-only", size: "flexible" }}
-                  onSuccess={(token) => setTurnstileToken(token)}
+                  onSuccess={(token) => {
+                    setTurnstileToken(token);
+                    setTurnstileFailed(false);
+                  }}
                   onExpire={() => setTurnstileToken("")}
-                  onError={() => setTurnstileToken("")}
+                  onError={() => {
+                    setTurnstileToken("");
+                    setTurnstileFailed(true);
+                  }}
                 />
               </div>
+            ) : null}
+            {turnstileFailed ? (
+              <p role="alert" className="text-xs text-center text-red-700 dark:text-red-200">
+                {t("auth_error_bot_detected")}
+              </p>
             ) : null}
 
             <div className="text-center mt-6 text-sm text-gray-600 dark:text-gray-400">
@@ -286,8 +297,8 @@ function AuthScreen({
               <button
                 className="font-bold text-gray-900 dark:text-white hover:underline transition-all"
                 type="button"
-                onClick={plgIntent ? () => onSignIn(turnstileToken) : () => onSignUp(turnstileToken)}
-                disabled={isSigningIn || isSigningUp || isSigningInWithGoogle}
+                onClick={() => runWithCaptcha(plgIntent ? onSignIn : onSignUp)}
+                disabled={isSigningIn || isSigningUp || isSigningInWithGoogle || needsCaptcha}
               >
                 {plgIntent ? t("sign_in") : (isSigningUp ? t("signing_up") : t("sign_up"))}
               </button>
